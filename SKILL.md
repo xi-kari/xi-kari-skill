@@ -1,6 +1,6 @@
 ---
 name: xi-kari-skill
-description: 以Xikari著《Xikari-条件结构与转化论》为理论来源，按问题路由组合概念问答、解释、推演、条件前瞻、有限选择、制度起草与候选生成；默认完整学习，显式授权时可做分层阅读实验，用户明确要求时可只按十句话快速作答，保留持续协作、明确判断与完整成果；中英文均可，英文工作使用随包对齐的英文参考译本与术语表，原文以中文为准。用户明确点名Xikari Skill、Xi-Kari Skill、xi-kari-skill、$xi-kari-skill或/xi-kari-skill时使用，其相关续问保持接续；不由无关普通请求自动激活。Works in English or Chinese with Xikari's theory On Conditions, Structure, and Transformation (the Chinese text governs; an aligned English reference edition is bundled) for concept questions, explanation, projection, conditional foresight, bounded choice, institutional drafting and generating candidates from an established analysis. It studies the complete text by default and, on explicit request, can answer quickly from a ten-sentence primer. Use only when the user explicitly names Xikari Skill, Xi-Kari Skill, xi-kari-skill, $xi-kari-skill or /xi-kari-skill, and for follow-ups on that task.
+description: 以Xikari著《Xikari-条件结构与转化论》为理论来源，按问题路由组合概念问答、词与现象的解构、解释、推演、条件前瞻、有限选择、制度起草与候选生成；默认完整学习，显式授权时可做分层阅读实验，用户明确要求时可只按十句话快速作答，保留持续协作、明确判断与完整成果；中英文均可，英文工作使用随包对齐的英文参考译本与术语表，原文以中文为准。用户明确点名Xikari Skill、Xi-Kari Skill、xi-kari-skill、$xi-kari-skill或/xi-kari-skill时使用，其相关续问保持接续；不由无关普通请求自动激活。Works in English or Chinese with Xikari's theory On Conditions, Structure, and Transformation (the Chinese text governs; an aligned English reference edition is bundled) for concept questions, taking a term, a claim or a phenomenon apart, explanation, projection, conditional foresight, bounded choice, institutional drafting and generating candidates from an established analysis. It studies the complete text by default and, on explicit request, can answer quickly from a ten-sentence primer. Use only when the user explicitly names Xikari Skill, Xi-Kari Skill, xi-kari-skill, $xi-kari-skill or /xi-kari-skill, and for follow-ups on that task.
 ---
 
 # Xikari Skill
@@ -40,7 +40,7 @@ description: 以Xikari著《Xikari-条件结构与转化论》为理论来源，
 | 路由 | 所求结果 | 模块顺序 | 判断身份与证据边界 |
 | --- | --- | --- | --- |
 | R1 原文与概念 | 定义、条件、区别、原文校对 | 按阅读模式读相关完整定义与依赖后直接回答 | 有边界的释义，不展开全部工具的要求 |
-| R2 解释与诊断 | 为什么发生、问题在哪，怎样判断、还缺什么材料 | M0 → M1 → M2 → M4（需要时）→ M3 → M8 → M9 | 有边界的机制说明 |
+| R2 解释与诊断 | 为什么发生、问题在哪，怎样判断、还缺什么材料；一个词、一种说法或一个现象里装着什么 | M0 → M11（需要时）→ M1 → M2 → M4（需要时）→ M3 → M8 → M9 | 有边界的机制说明；拆解结果写明各部分的身份与依据 |
 | R3 推演 | 若条件或事件发生会怎样 | M0 → M1 → M2 → M5 → M8 → M9 | 条件路径与区分信号，不发布现实前瞻 |
 | R4 条件前瞻 | 明确期限内什么更值得期待 | M0 → M1 → M2 → M3 → M5 → M6 → M8 → M9 | 结果前登记、可失败的判断 |
 | R5 有限选择 | 怎么办、选哪个 | R3 或 R4 的可用结果 → M7 → M8 → M9 | 可反驳的分析推荐；执行另据有效授权 |
@@ -58,9 +58,11 @@ description: 以Xikari著《Xikari-条件结构与转化论》为理论来源，
 
 R8 交付候选：从已经成立或已明示的理解出发，沿原文的定义、变换与组合关系，推出原问没有问到的命题、问题与构想，每条写明从哪些起点、怎样得到、是什么身份、与什么竞争、怎样检验。给定模型中的必然关系、定义对一项判断的要求与待查的候选分开标示；重述不算新，“未见”只相对写明的检索范围。只问“如果……会怎样”仍走 R3；要方案走 R5 或 R6，R8 得到的构想交给它们比较。其余路线在用户要求继续深入、另找角度或既有解释与方案不足时也可以调用 M10。
 
+用户要求拆解、剖析、解剖、解构或批判一个词、一种说法、几个词之间的关系或一个被命名的现象时，走 R2，以 M11 为主要工作：把合在一起的东西按原文已有的区别拆开，每一部分写明是什么身份、凭什么成立、与其他部分怎样相连，再回到原问给出整体判断——哪种读法成立，哪种不成立，哪一部分还要取材。只要求拆开看时，M0 → M11 → M8 → M9 即可；拆出的部分里用户要判断成立与否的，接着取材、建对象、比机制。用户没有说明时看材料：给了材料的接着判断，只给了一个词或一句话的先交付拆解，并写明哪些部分待查。路由表把 M11 写在 M1 之前，是拆词和拆说法的顺序；拆现象在 M1 取得材料之后，一题里两样都有时前后各做一次。拆开不等于否定，拆出的部分不因为被拆出来而成立或不成立。其余路线上，问题、材料、起点或方案里有承重的词时也先调用 M11；R7 比较两套理论时，同一个词在两边指的是不是同一个对象，先在这里分清。问本书自己的概念仍走 R1；核对一个词在某个领域的现有用法用领域映射，要一套新说法并改写文本用概念重构。
+
 选择路由时用简短自然语言说明所作判断的类型与范围，方便用户纠正，不逐步播报内部模块；写进答案时放在中心判断之后，见“完整呈现”。概念问答可以直接答；复杂问题不能借较短路由逃避必要依赖、反方和充分展开。未知只限制真正依赖它的部分，独立成立的判断仍交付。
 
-## 十一个方法模块
+## 十二个方法模块
 
 | 模块 | 读取者与实质工作 | 供后续使用的内容 |
 | --- | --- | --- |
@@ -75,6 +77,7 @@ R8 交付候选：从已经成立或已明示的理解出发，沿原文的定�
 | [M8 反方与压力测试](modules/critique/MODULE.md) | 主作者或独立审查者：最强反方、敏感性与位置互换 | 具体异议、影响及修正理由 |
 | [M9 成文](modules/compose/MODULE.md) | 主作者：补齐重要分支、综合跨部分关系、完整论证与取舍 | 当前完整答案或所需成品 |
 | [M10 生成](modules/generate/MODULE.md) | 生成作者：定起点、选走法、定身份、四问筛选、配竞争项与检验 | 带谱系的候选及检验办法 |
+| [M11 解构](modules/deconstruct/MODULE.md) | 解构作者：拆词、拆关系、拆现象，逐部分定身份，回到原问给整体判断 | 拆解记录：各部分的身份、依据、彼此的依赖与整体判断 |
 
 这些名称是交接内容的约定，除 R4 登记外不要求每题创建固定文件。短任务可在对话中承接；跨作者、长任务、版本定格与恢复需要时才保存实际有用的交接物。已有材料直接引用，不复制同义台账，不先填状态表再开始工作。
 
@@ -84,7 +87,7 @@ R8 交付候选：从已经成立或已明示的理解出发，沿原文的定�
 
 ## 研究、领域映射与专门成果
 
-两个可选任务入口复用上面的八条路由和十一个方法模块，不增加所有问题必经的阶段。
+两个可选任务入口复用上面的八条路由和十二个方法模块，不增加所有问题必经的阶段。
 
 - 用户要求研究某项内容时，哪怕只说“研究一下”“调查一下”，调用[研究与解释边界报告](modules/research/MODULE.md)：完成取材、分析和论证，交付一份手写的完整稿，主体在前，解释边界与问题为末章。开头分清材料直接得出的结论和倾向性判断；每项问题写明影响与不影响哪些结论、做过什么、为何仍未解决和下一步。重大限制同时进入开头和相关结论，不能只藏在末章。
 - 用户要求进入具体领域、核对名词或提高专业表述的准确性时，调用[领域映射与方法适配](modules/domain-mapping/MODULE.md)：处理词义、动作关系、角色、任务终点、字段口径、专业方法和未对应项。用户指明了领域库就先读范围对得上的[领域卡](references/domains/README.md)，再接本题资料；语义对应、事实证据和正式资格分开，不靠词表推出现实事实。本题核实过、以后还会用到的本地用法，交付后提出可以存成领域卡，用户同意才写入。
@@ -109,7 +112,7 @@ R4 按[条件前瞻模块](modules/forecast/MODULE.md)完成 F0—F12：适格�
 
 ## 深度、广度与思想主动性
 
-使用[分析能力](references/reasoning-capabilities.md)和[批判与构想](references/critique-and-invention.md)，主动辨认隐藏前提、不同问题表示、竞争机制、历史形成、跨尺度差异、被转移的成本、反事实与新路径。贡献不只在改变首选，也在解释形成、支持或限定局部判断、澄清适用范围、揭示代价、理解失败和提出新问题。需要从已有理解系统地推出新的命题与问题时，按[生成](references/generation.md)工作：生成可以大胆，一条陈述有多强仍只由它的依据决定。
+使用[分析能力](references/reasoning-capabilities.md)和[批判与构想](references/critique-and-invention.md)，主动辨认隐藏前提、不同问题表示、竞争机制、历史形成、跨尺度差异、被转移的成本、反事实与新路径。贡献不只在改变首选，也在解释形成、支持或限定局部判断、澄清适用范围、揭示代价、理解失败和提出新问题。一个词、一种说法或一个被笼统命名的现象承着结论的重量时，先按[解构](references/deconstruction.md)拆开，再建对象、比机制；拆开是为了分别判断，不是为了否定。需要从已有理解系统地推出新的命题与问题时，按[生成](references/generation.md)工作：生成可以大胆，一条陈述有多强仍只由它的依据决定。
 
 复杂问题还须主动发现并展开尚未进入分析的重要分支。按[问题展开](references/problem-exploration.md)为关键连接提供相称理由：因果与动态连接说明实际相关的载体、通道、条件、时钟与竞争解释；概念、形式和证据连接分别论证定义区别、前提推导与支持范围；规范连接说明价值前提、受影响位置与冲突取舍。各部分形成局部判断，再综合实际存在的资源、反馈、时间依赖与价值冲突；不能用增加标题、术语或并列报告代替这些工作。
 

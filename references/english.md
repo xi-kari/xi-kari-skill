@@ -14,6 +14,7 @@ The instructions name some requests by their Chinese wording. Read English reque
 - *Research*, *investigate* or *look into* — even in passing, as in “look into what happened” — asks for research, as 研究一下 and 调查一下 do, and calls the research entry.
 - *Look at*, *have a look* or *take a look* is an ordinary request, as 看看 and 帮我看一下 are: full study by default, and no research report unless research is asked for.
 - *In ten sentences*, *a light answer* or *a quick take*, or a quick judgment on an everyday question from a user who accepts that the source will not be read, selects the ten-sentence mode (`primer`).
+- *Take apart*, *unpack*, *break down*, *dissect*, *deconstruct* or *critique* a term, a claim or a phenomenon — as 拆解, 剖析, 解构 and 批判 do — goes to R2 with M11 as the main work. *Deconstruct* is read in its everyday sense of taking something apart; it does not call for any school's method.
 - *You may use layered reading*, *no need to read the whole book* or the like authorizes `layered`. It does not authorize reading the English edition in place of the Chinese.
 
 ## Two editions, one authority
@@ -96,6 +97,7 @@ When you quote the English edition, quote its words as written. In your own pros
 | M8 反方与压力测试 | M8 Counterarguments and stress tests |
 | M9 成文 | M9 Composition |
 | M10 生成 | M10 Generation |
+| M11 解构 | M11 Dissection |
 | 起点；父项；走法；谱系 | starting point; parent; move; lineage |
 | 推必然；挪位置；接外部 | deriving what must hold; moving one position; reaching outside |
 | 展开承诺；核对组合；改换任务 | unfolding commitments; checking composition; changing the task |
@@ -105,6 +107,14 @@ When you quote the English edition, quote its words as written. In your own pros
 | 启发性类比；新问题；构想 | heuristic analogy; new question; proposal |
 | 重述；已有；可能已有；对本题新；所查范围内未见 | restatement; already known; probably known; new to this question; not found in the scope searched |
 | 候选账本 | candidate ledger |
+| 拆法；部分；拆解记录；整体判断 | cut; part; dissection record; overall judgment |
+| 承重的词 | load-bearing word: the conclusion rests on it, and a different reading changes the conclusion |
+| 拆词；拆关系；拆现象 | taking a term apart; taking a relation apart; taking a phenomenon apart |
+| 分所指；分角色；找折叠；查专门条件与强度；查来路 | separating referents; separating roles; finding what is folded together; checking special conditions and strength; checking where the word comes from |
+| 定关系种类；定依赖与条件；对齐尺度与位置 | naming the kind of relation; naming the dependence and the condition; aligning scale and position |
+| 分三件事；排结构位置；分过程；分版本与分项；分人与责任 | separating three things; laying out the structural positions; separating formation, maintenance, recovery and replication; separating versions and components; separating people and responsibility |
+| 用法规定；事实描述；因果说法；模型内关系 | stipulated usage; factual description; causal claim; relation within a model |
+| 规则下的地位；价值主张；行动要求；比喻或类比 | status under a rule; value claim; demand for action; metaphor or analogy |
 | 原问 | the original question |
 | 输出上限 | output ceiling: it limits a judgment's standing, evidential support and eligibility for real-world action, never the depth, breadth or length of the argument |
 | 分析推荐；现实采用与执行 | analytical recommendation; real-world adoption and execution |
@@ -135,6 +145,8 @@ File names and command arguments stay as they are: `contract.md`, `state.md`, `s
 Rule cards are written in Chinese. Each card's header and `rules/index.json` give an English title, `title_en`. In an English method note, name a card by its ID and English title, for example CM-LOAD (Demand of the same kind, capacity, and the recovery gap).
 
 In an R8 answer the identity word travels with each candidate: *must* is used only for a consequence within a model that the sentence names; an untested empirical statement is a *candidate*, never a *finding*; *not found in the scope searched* always states the scope.
+
+In an answer that takes a term, a claim or a phenomenon apart, each part keeps its identity word: a *stipulated usage* is never reported as a fact about the world, a *causal claim* without a comparison is a claim awaiting a check, not a finding, and a *value claim* states its premise. Taking something apart is not rejecting it; say so when the ordinary usage still holds.
 
 ## Quoting
 

@@ -219,7 +219,7 @@ class ProjectPageTests(unittest.TestCase):
     def test_module_list_matches_skill_modules(self):
         skill = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
         modules = re.findall(r'^\| \[(M\d+) ([^\]]+)\]\(modules/([a-z-]+)/MODULE\.md\) \|', skill, re.M)
-        self.assertEqual([code for code, _, _ in modules], [f'M{n}' for n in range(11)])
+        self.assertEqual([code for code, _, _ in modules], [f'M{n}' for n in range(12)])
         items = [node for node in self.page.elements if node.tag == 'li' and 'data-module' in node.attrs]
         self.assertEqual([node.attrs['data-module'] for node in items], [code for code, _, _ in modules])
         for (code, name, folder), node in zip(modules, items):
@@ -270,6 +270,30 @@ class ProjectPageTests(unittest.TestCase):
         for page in builder.PAGES:
             with self.subTest(page=page.name):
                 self.assertEqual(builder.missing_characters(page.read_text(encoding='utf-8'), record), {})
+
+    def test_characters_added_to_a_subset_name_the_font_they_came_from(self):
+        spec = importlib.util.spec_from_file_location('build_page_fonts', ROOT / 'website/scripts/build_page_fonts.py')
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        spec = importlib.util.spec_from_file_location('build_fonts', ROOT / 'website/scripts/build_fonts.py')
+        handbook = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(handbook)
+        self.assertEqual(builder.SUPPLEMENTS['display'], {'sha256': handbook.SUPPLEMENT_SHA256, 'url': handbook.SUPPLEMENT_URL})
+        record = json.loads((DOCS / 'assets/fonts/source.json').read_text(encoding='utf-8'))
+        for name, face in record['faces'].items():
+            added = set()
+            for item in face.get('supplementalSources', []):
+                with self.subTest(face=name, source=item['sha256']):
+                    self.assertTrue(item['characters'])
+                    self.assertLessEqual(set(item['characters']), set(face['characters']))
+                    self.assertFalse(added & set(item['characters']))
+                    self.assertTrue(item['family'] and item['version'])
+                    pinned = builder.SUPPLEMENTS.get(name, {})
+                    if item['sha256'] == pinned.get('sha256'):
+                        self.assertEqual(item['url'], pinned['url'])
+                    else:
+                        self.assertEqual(item['sha256'], face['source']['sha256'])
+                added |= set(item['characters'])
 
     def test_not_found_page_leads_back_into_the_site(self):
         lost = Page((DOCS / '404.html').read_text(encoding='utf-8'))

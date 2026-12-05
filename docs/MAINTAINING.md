@@ -88,6 +88,18 @@ characters the committed subsets do not cover. `assets/fonts/source.json`
 records each subset's source version, hash and covered characters, and
 `assets/fonts/OFL.txt` carries the licence.
 
+A rebuild replaces every glyph, so it belongs with the source font each subset
+records. When that file is not at hand, add only the missing characters:
+
+```powershell
+python website/scripts/build_page_fonts.py --extend --sans <NotoSansSC-VF.ttf>
+```
+
+`--extend` accepts the recorded source or the supplement pinned in the script
+(the noto-cjk file the handbook's display face also uses), touches only a face
+that has a gap, keeps every glyph and line metric the subset already has, and
+lists the added characters with their font under `supplementalSources`.
+
 The pages the Skill generates carry their own cut of the same heavy sans, kept
 with the Skill in the repository's `assets/fonts/` and inlined into every page:
 `xk-display.woff2` for the Chinese interface and `xk-display-latin.woff2` for
@@ -118,7 +130,7 @@ printing:
 | --- | --- |
 | `hero-*.png` | the project page's briefing strip and plan view |
 | `hero-en-*.png` | the same view with its words set in English, for `README.en.md` |
-| `routes-*.png`, `routes-en-*.png` | the eight routes against the eleven modules, drawn by `src/routes.html` |
+| `routes-*.png`, `routes-en-*.png` | the eight routes against the twelve modules, drawn by `src/routes.html` |
 | `handbook-*.png`, `handbook-en-*.png` | the station band of the Chinese and English handbook home pages |
 | `outputs-*.png` | the three generated pages, built by the packaged tools and framed by `src/outputs.html`; also used by the project page |
 

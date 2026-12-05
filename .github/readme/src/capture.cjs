@@ -91,6 +91,7 @@ const ENGLISH = {
     '条件前瞻': 'Conditional foresight',
     '有限选择': 'Bounded choice',
     '生成': 'Generation',
+    '解构': 'Dissection',
     '反方': 'Counterarguments',
     'M9 成文': 'M9 Composition',
     '原文 XK': 'Source XK',
@@ -104,6 +105,11 @@ const ENGLISH = {
     '存续 ≠ 正当': 'Persistence ≠ justification',
     'R5 承接 R3、R4 的结果': 'R5 from R3 or R4',
     '示意图，不按比例': 'Schematic, not to scale',
+    // R2's switch and its two notes live in the legs readout, which the hero hides today; they are
+    // here so that the table already covers them if the readout is ever shown.
+    '有承重的词，或涉及尺度与转义': 'A load-bearing word, or scale and recasting',
+    '需要时先把承重的词或说法拆开（M11），或在机制之前补一段三类变换（M4）。': 'When needed, a load-bearing word or claim is taken apart first (M11), or the three transformations come before mechanisms (M4).',
+    '问题靠一个词或一种说法立住时，先解构（M11）；涉及尺度、圈层关系或转义时，先做三类变换（M4），再比较机制。': 'When the question stands on one word or claim, it is dissected first (M11); when scale, circle relations or recasting are involved, the three transformations come first (M4), then mechanisms are compared.',
   },
   labels: { '技能': 'Skill', '理论来源': 'Theory source', '验证范围': 'Verified on', '启用方式': 'Starts', '许可': 'License' },
   values: { '仅在点名时': 'Only when named' },
@@ -169,9 +175,19 @@ async function toEnglish(tab) {
     // M5's label already stands above the trunk in the wide drawing (project.js), so it needs no move;
     const [, m5] = label('M5');
     if (!m5 || m5.textContent !== 'Projection') problems.push('M5 label not found');
-    // M8's name sits a little higher, clear of the aircraft at the threshold.
+    // M8's name sits a little higher, clear of the aircraft at the threshold;
     const [m8code, m8] = label('M8');
     if (m8 && m8.textContent === 'Counterarguments') { shift(m8code, -6); shift(m8, -6); } else problems.push('M8 label not found');
+    // M11's code and name share one line under its fix, which the longer name would carry into M1's,
+    // so the line is centred on the fix again.
+    const [m11code, m11] = label('M11');
+    if (m11 && m11.textContent === 'Dissection') {
+      const code = m11code.getBBox();
+      const name = m11.getBBox();
+      const fix = (code.x + code.width + name.x) / 2;
+      const dx = fix - (code.x + name.x + name.width) / 2;
+      for (const node of [m11code, m11]) node.setAttribute('x', parseFloat(node.getAttribute('x')) + dx);
+    } else problems.push('M11 label not found');
     // anything still in Chinese means the page gained words this table does not know
     const visible = (node) => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden';
     for (const selector of ['.strip', '.plan-title', '.plan-chart svg', '.plan-key']) {
