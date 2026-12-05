@@ -152,7 +152,7 @@ class ModuleTests(unittest.TestCase):
     def test_teaching_example_is_marked_and_does_not_assert_an_outcome(self):
         example = section(self.text, '教学例，不作经验证据')
         for term in ('设为', '用法规定', '事实描述', '因果说法', '价值主张', '同一回事说了两遍', '待查',
-                     '哪一部分都不能写成'):
+                     '规定不能代替这份记录', '在总时长确实下降之外还须有比较', '哪一部分都不能写成'):
             self.assertIn(term, example)
 
 
@@ -211,7 +211,8 @@ class GuideTests(unittest.TestCase):
                 ('modules/deconstruct/MODULE.md', ('两样都拆', '在 M1 前后各做一次', '这次攻击对准拆解本身',
                                                    '用户点名要求拆解时照常进行', '一句不知道谁在什么场合说的话',
                                                    '只描述谁在做、谁离开、哪个位置空着时，不必补读')),
-                ('references/deconstruction.md', ('两样都拆', '不另设一种身份', '用户点名要求拆解时照常拆'))):
+                ('references/deconstruction.md', ('两样都拆', '不另设一种身份', '用户点名要求拆解时照常拆',
+                                                  '规定不代替记录，记录不代替比较'))):
             text = read(path)
             for term in terms:
                 with self.subTest(path=path, term=term):

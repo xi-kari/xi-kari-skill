@@ -2,9 +2,9 @@
   "name": "xi-kari-skill",
   "version": "7.1.0",
   "archive": "xi-kari-skill-7.1.0-windows.zip",
-  "sha256": "c588093cd20759115dfb5c6aa033b4664eb300fe844ac26798f4dbd7a1048685",
+  "sha256": "177ccf50a3e2d478d250ca8096754027b79ac4dc9bcada7560a23de299f5200c",
   "archive_root": "xi-kari-skill",
-  "bytes": 1713835,
+  "bytes": 1714072,
   "file_count": 204,
   "theory_source_sha256": "0d9e445bcba84380a572d248dad4836013b735d7d33589f29ea0c6f1aeb61c10",
   "english_edition_sha256": "9c05fc5b7350d8e94b6456630c46798812214fc5a6b22a6ae7c58536441bb257",
@@ -356,8 +356,8 @@
     },
     {
       "path": "modules/deconstruct/MODULE.md",
-      "bytes": 12840,
-      "sha256": "4e4af13f6c1921df2803fbc1528bb189708c3ef59795255c93c578ddf0e52fbb"
+      "bytes": 13179,
+      "sha256": "4dcb1a11624930e617eacadf87fed74b9e9e1827f7d5da18aaacff7906e46f84"
     },
     {
       "path": "modules/domain-mapping/MODULE.md",
@@ -491,8 +491,8 @@
     },
     {
       "path": "references/deconstruction.md",
-      "bytes": 30298,
-      "sha256": "037bc4bcd3ff21af2c96785cc834f3cecf9faba2af02f04915df75d1e487f5f8"
+      "bytes": 30595,
+      "sha256": "8c648407570d4bf02c1f1c5480569a54ffaf6499373bb2784e8231fe2ae5ea21"
     },
     {
       "path": "references/domain-and-host.md",
