@@ -41,12 +41,12 @@ def section(text, heading):
 
 
 class RouteAndModuleTests(unittest.TestCase):
-    def test_entry_lists_eight_routes_and_eleven_modules(self):
+    def test_entry_lists_eight_routes_and_twelve_modules(self):
         skill = read('SKILL.md')
         routes = table_rows(skill, '## 八条问题路由')
         self.assertEqual([row.split('|')[1].split()[0] for row in routes], [f'R{n}' for n in range(1, 9)])
-        modules = table_rows(skill, '## 十一个方法模块')
-        self.assertEqual(len(modules), 11)
+        modules = table_rows(skill, '## 十二个方法模块')
+        self.assertEqual(len(modules), 12)
         for number, row in enumerate(modules):
             link = re.search(r'\[M(\d+) ([^\]]+)\]\(([^)]+)\)', row)
             self.assertEqual(int(link.group(1)), number)
@@ -87,7 +87,7 @@ class RouteAndModuleTests(unittest.TestCase):
         self.assertIn('R1—R8', read('agents/reviewer.md'))
         self.assertIn('M10', read('references/forward-workflow.md'))
         self.assertIn('candidates.json', read('references/task-routes.md'))
-        self.assertIn('八条路由与十一个模块', read('AGENTS.md'))
+        self.assertIn('八条路由与十二个模块', read('AGENTS.md'))
 
 
 class ModuleTests(unittest.TestCase):
@@ -250,8 +250,8 @@ class PackagingTests(unittest.TestCase):
             self.assertIn(term, text)
 
     def test_route_and_module_codes_count_as_internal_codes(self):
-        found = metrics.measure('R8、M10、R1、M9。M01、R9、M11。')['internal_codes']
-        self.assertEqual(found, ['R8', 'M10', 'R1', 'M9'])
+        found = metrics.measure('R8、M10、R1、M9、M11。M01、R9、M12。')['internal_codes']
+        self.assertEqual(found, ['R8', 'M10', 'R1', 'M9', 'M11'])
 
 
 if __name__ == '__main__':

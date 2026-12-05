@@ -9,7 +9,7 @@
   const canAnimate = () => !stillness.matches && typeof requestAnimationFrame === 'function';
   const COMPACT = 880;
   const ARC_ORDER = ['M4', 'M3', 'M5', 'M6', 'M7', 'M10'];
-  const FIX_ORDER = ['M0', 'M1', 'M2', 'M4', 'M3', 'M5', 'M6', 'M7', 'M10', 'M8', 'M9'];
+  const FIX_ORDER = ['M0', 'M11', 'M1', 'M2', 'M4', 'M3', 'M5', 'M6', 'M7', 'M10', 'M8', 'M9'];
   const PLANE = 'M0 -11 L3 -4 L12 3 L12 6 L3 3 L2.2 9 L5 11.5 L5 13 L0 11.6 L-5 13 L-5 11.5 L-2.2 9 L-3 3 L-12 6 L-12 3 L-3 -4 Z';
 
   function element(tag, className, text) {
@@ -178,6 +178,14 @@
       };
       g.along = along;
       ['M0', 'M1', 'M2'].forEach((id, index) => { g.fix[id] = g.trunk[index]; });
+      /* M11, needed only sometimes, stands just off the trunk halfway between M0 and M1: right of it in the narrow drawing,
+         below it in the wide ones, where the title's signs and the entry note take the ground above. In the flat drawing
+         it hangs low enough to stand between the labels of M0 and M1, with its own beneath them. */
+      const aside = portrait ? { x: 30, y: 0 } : { x: 0, y: flat ? 40 : 26 };
+      g.fix.M11 = {
+        x: (g.fix.M0.x + g.fix.M1.x) / 2 + aside.x,
+        y: (g.fix.M0.y + g.fix.M1.y) / 2 + aside.y,
+      };
       for (const id of ARC_ORDER) g.fix[id] = onArc(g.angles[id]);
       g.fix.M8 = along(g.threshold + (g.radius - g.threshold) * 0.44);
       g.fix.M9 = along(g.threshold);
@@ -221,7 +229,18 @@
       return `Q${round((from.x + to.x) / 2 + nx * bow)} ${round((from.y + to.y) / 2 + ny * bow)} ${point(to)}`;
     }
 
+    /* The detour to M11 peels off the trunk on a curve and comes back to M1 on a straight chord, as the one to M4 does. */
+    function sidestep(g) {
+      const from = g.fix.M0;
+      const to = g.fix.M11;
+      const dx = g.fix.M1.x - from.x;
+      const dy = g.fix.M1.y - from.y;
+      const k = 0.55 * ((to.x - from.x) * dx + (to.y - from.y) * dy) / (dx * dx + dy * dy || 1);
+      return `Q${round(from.x + dx * k)} ${round(from.y + dy * k)} ${point(to)}`;
+    }
+
     function join(g, fromId, toId) {
+      if (fromId === 'M0' && toId === 'M11') return sidestep(g);
       if (fromId === 'M2' && toId === 'M4') return detour(g);
       if (fromId === 'M4' && toId === 'M3') return `L${point(g.fix.M3)}`;
       /* Generation starts from analysis already in hand: straight in to the arc, then along it past the fixes it builds on. */
@@ -276,6 +295,8 @@
       const line = (d, className) => shape('path', { d, class: className || 'ch-track' }, tracks);
       line(`M${point(g.inbound)} L${point(g.fix.M0)} L${point(g.fix.M1)} L${point(g.fix.M2)}`);
       arrowHead(tracks, { x: (g.inbound.x + g.fix.M0.x) / 2 + g.a.x * 6, y: (g.inbound.y + g.fix.M0.y) / 2 + g.a.y * 6 }, g.inbound);
+      line(`M${point(g.fix.M0)} ${sidestep(g)}`, 'ch-track ch-track--dash');
+      line(`M${point(g.fix.M11)} L${point(g.fix.M1)}`, 'ch-track ch-track--dash');
       line(`M${point(g.fix.M2)} L${point(g.fix.M3)}`);
       line(`M${point(g.fix.M2)} L${point(g.fix.M5)}`);
       line(`M${point(g.fix.M2)} ${detour(g)}`, 'ch-track ch-track--dash');
@@ -363,6 +384,7 @@
       if (g.portrait) {
         for (const id of ['M0', 'M1', 'M2']) tag(id, g.fix[id].x + 18, g.fix[id].y + 5, 'start', false);
         const bare = (id, x, y, anchor) => { text[id] = [label(names, x, y, id, 'ch-code', anchor), label(names, x, y, '', 'ch-name', anchor)]; };
+        bare('M11', g.fix.M11.x + 14, g.fix.M11.y + 5, 'start');
         bare('M4', g.fix.M4.x - 14, g.fix.M4.y + 5, 'end');
         bare('M3', g.fix.M3.x - 3, g.fix.M3.y + 28, 'middle');
         /* M5 stands on the axis, so its code goes just inside the arc, clear of the three codes above the right half */
@@ -381,6 +403,14 @@
       } else {
         for (const id of ['M0', 'M1']) tag(id, g.fix[id].x, g.fix[id].y + 31, 'middle', true);
         tag('M2', g.fix.M2.x + 4, g.fix.M2.y + 33, 'middle', true);
+        /* M11's label goes under its fix: stacked in the flat drawing, which has room below; in the overlay the fix hangs
+           just above the chart's lower edge, so code and name share one line, level with the names of M0 and M1 */
+        const m11 = g.fix.M11;
+        if (g.flat) tag('M11', m11.x, m11.y + 24, 'middle', true);
+        else {
+          const m11Name = modules.get('M11');
+          text.M11 = [label(names, m11.x - 2, m11.y + 22, 'M11', 'ch-code', 'end'), label(names, m11.x + 4, m11.y + 21.5, m11Name ? m11Name.short : '', 'ch-name', 'start')];
+        }
         tag('M4', g.fix.M4.x + 22, g.fix.M4.y + 2, 'start', true);
         tag('M3', g.fix.M3.x + 24, g.fix.M3.y - 16, 'start', true);
         /* M5 stands where the trunk meets the arc. Its label goes above the trunk, clear of the leg from M6;
@@ -563,16 +593,21 @@
 
     function draw() {
       const { width, height } = boxOf(container, 1100, 330);
-      const narrow = width < 620;
+      const narrow = width < 680;
       container.replaceChildren();
       const svg = shape('svg', { viewBox: `0 0 ${round(width)} ${round(height)}`, focusable: 'false' }, container);
-      const compact = width < 900;
+      const compact = width < 980;
       const left = narrow ? 26 : 62;
-      const threshold = width - (narrow ? 58 : 150);
-      const runwayEnd = width - (narrow ? 16 : 62);
-      const fafX = threshold - (narrow ? 44 : 132);
+      /* twelve fixes share the slope, so where the names drop out the final approach and runway give up some width */
+      const threshold = width - (narrow ? 58 : compact ? 116 : 150);
+      const runwayEnd = width - (narrow ? 16 : compact ? 50 : 62);
+      const fafX = threshold - (narrow ? 44 : compact ? 96 : 132);
       const spread = FIX_ORDER.slice(0, -1);
       const labelX = (id) => (id === 'M9' ? (threshold + runwayEnd) / 2 : left + (fafX - left) * spread.indexOf(id) / (spread.length - 1));
+      /* on a phone the codes stand too close for one line, so every second one drops to a line below
+         and the ground rises to make room for it */
+      const staggered = narrow && (fafX - left) / (spread.length - 1) < 30;
+      const codeY = (id) => (!narrow ? 22 : staggered && id !== 'M9' ? (spread.indexOf(id) % 2 ? 41 : 23) : 27);
       const lowered = new Set();
       let reach = -Infinity;
       if (!narrow) {
@@ -584,7 +619,7 @@
           else reach = labelX(id) + half;
         }
       }
-      const ground = height - (narrow ? 48 : lowered.size ? 86 : 66);
+      const ground = height - (narrow ? (staggered ? 56 : 48) : lowered.size ? 86 : 66);
       const faf = { x: fafX, y: ground - (narrow ? 58 : 74) };
       const top = narrow ? 44 : 50;
       const at = {};
@@ -640,7 +675,7 @@
           nodes[id] = shape('path', { d, class: 'ch-fix' }, svg);
         }
         const x = id === 'M9' ? (threshold + runwayEnd) / 2 : p.x;
-        const code = label(svg, x, ground + (narrow ? 27 : 22), id, 'ch-code');
+        const code = label(svg, x, ground + codeY(id), id, 'ch-code');
         if (narrow) code.setAttribute('font-size', '11.5');
         const pieces = [code];
         if (!narrow) {
