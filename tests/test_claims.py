@@ -319,7 +319,7 @@ class ClaimLedgerTests(unittest.TestCase):
             catalog, ledger, record = root / 'materials.json', root / 'claims.json', root / 'claim.json'
 
             def run(script, *arguments):
-                return subprocess.run([sys.executable, str(ROOT / 'scripts' / script), *map(str, arguments)],
+                return subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / script), *map(str, arguments)],
                                       cwd=foreign, capture_output=True, encoding='utf-8')
 
             for arguments in [

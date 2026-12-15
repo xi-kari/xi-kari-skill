@@ -20,6 +20,7 @@ import tempfile
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
+    import read_source
     from evidence import MaterialError, load_catalog as load_material_catalog
     from xikari_paths import require_external_output
 finally:
@@ -342,7 +343,6 @@ def find_claims(ledger: dict, query: str) -> list[dict]:
 
 def known_sections() -> set[str]:
     """Read the theory section index used to resolve theory references."""
-    import read_source
     lines = read_source.SOURCE.read_text(encoding='utf-8-sig').splitlines()
     sections, _ = read_source.build_index(lines)
     return set(sections)
