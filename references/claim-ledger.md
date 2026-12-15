@@ -23,7 +23,9 @@
 | `registration` | `kind=forward`时，在结果之前登记的`window`、`baseline`与`criteria` |
 | `forecast_ref` | `kind=forward`时关联`forecast.py`里写定的登记：`{"registry":"外部注册表绝对路径","id":"前瞻id"}`；可以替代`registration`摘要 |
 
-`theory`与`evidence`分开：前者是理论的定义或条件，后者是本题的现实材料。理论小节只证明理论内部关系，材料片段只支持其声明的范围，两者都不能自动互换。
+`theory` 记录理论小节，`evidence` 记录本题材料。解释原文怎样区分两个概念，可用 `interpretation` 引用相应小节。若只报告某版原文写了什么，原文自身可以作为材料。若断言某地投诉量下降了三成，还要查该地的记录和统计口径。
+
+对已标为 `supported` 且引用了理论的 `fact`，若未登记 `direction=supports` 的材料片段，`check` 会按主张编号提醒复核。`context` 和 `undercuts` 分别表示背景和削弱依据。提示不改写状态，也不要求文本事实另找外部证明。登记支持片段后，作者仍须核对其内容和支持范围。
 
 `references/`把判断与依据分开，`open_questions`保留尚未分清的实质分歧。台账不生成置信度、可靠性分数或“证据充分”的认证。
 

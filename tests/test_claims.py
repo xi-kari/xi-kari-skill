@@ -172,6 +172,47 @@ class ClaimLedgerTests(unittest.TestCase):
             self.assertTrue(any('absent' in error for error in report['errors']))
             self.assertFalse(any('材料目录无法读取' in error for error in report['errors']))
 
+    def test_check_warns_only_for_supported_facts_without_supporting_material(self):
+        target = module()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            catalog = self.write(root / 'materials.json', self.material_catalog(root))
+            clip = self.referencing_ledger(catalog)['claims'][0]['evidence'][0]
+            fact = {'id': 'site', 'kind': 'fact', 'status': 'supported',
+                    'statement': '试点现场投诉量下降了三成。', 'theory': [{'section': '4.5'}]}
+            for directions in ([], ['context'], ['undercuts'], ['context', 'undercuts'], ['context', 'supports']):
+                with self.subTest(directions=directions):
+                    data = {'claims': [
+                        {**fact, 'evidence': [dict(clip, direction=d) for d in directions]},
+                        {**fact, 'id': 'candidate', 'status': 'proposed'},
+                        {**fact, 'id': 'text', 'kind': 'interpretation',
+                         'statement': '原文区分当前载体作用与历史增量。'},
+                    ]}
+                    before = copy.deepcopy(data)
+                    report = target.check_ledger(data, {'4.5'})
+                    self.assertEqual(data, before)
+                    self.assertTrue(report['ok'])
+                    if 'supports' in directions:
+                        self.assertEqual(report['warnings'], [])
+                    else:
+                        self.assertEqual(len(report['warnings']), 1)
+                        self.assertIn('site', report['warnings'][0])
+                        self.assertIn('supports', report['warnings'][0])
+
+    def test_cli_warning_for_theory_only_fact_keeps_status_and_exit_code(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = self.write(Path(directory) / 'claims.json', {'schema_version': 1, 'claims': [
+                {**MINIMAL, 'kind': 'fact', 'status': 'supported', 'theory': [{'section': '4.5'}]},
+            ]})
+            before = ledger.read_bytes()
+            result = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'claims.py'),
+                                     '--ledger', str(ledger), 'check'], capture_output=True, encoding='utf-8')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            warnings = json.loads(result.stdout)['warnings']
+            self.assertEqual(len(warnings), 1)
+            self.assertIn('claim-1', warnings[0])
+            self.assertEqual(ledger.read_bytes(), before)
+
     def test_check_rejects_invalid_clip_and_source_structures_without_writes(self):
         target = module()
         with tempfile.TemporaryDirectory() as directory:

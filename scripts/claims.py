@@ -303,6 +303,10 @@ def check_ledger(ledger: dict, section_keys) -> dict:
                 errors.append(f'{identifier}: 理论小节 {section} 在原文索引中不存在')
             elif not section:
                 warnings.append(f'{identifier}: theory 条目缺少 section')
+        if (case.get('kind') == 'fact' and case.get('status') == 'supported' and case.get('theory')
+                and not any(entry.get('direction') == 'supports' for entry in case.get('evidence', []))):
+            warnings.append(f'{identifier}: 已标为 supported，但未登记 direction=supports 的本题材料。'
+                            '若指现实观测，请补充支持片段。若只报告原文所述，请限定在原文范围内。')
         for entry in case.get('evidence', []):
             catalog_path = entry.get('catalog', '')
             if catalog_path not in catalogs:
