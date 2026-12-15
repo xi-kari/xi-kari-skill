@@ -1,12 +1,14 @@
 """Observable file protection, merge behavior, and explicit dependency traversal."""
 
 import importlib.util
+from itertools import combinations
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "manuscript.py"
@@ -353,12 +355,120 @@ class FileTests(TemporaryFiles):
 
 
 class DependencyTests(TemporaryFiles):
-    def graph(self, nodes, links):
+    def graph(self, nodes, links, routes=None):
         document = {
             "nodes": [{"id": key, "label": key, "location": {"path": "xi-kari-answer.md", "heading": key}} for key in nodes],
             "links": [{"source": left, "dependent": right} for left, right in links],
         }
+        for node in document["nodes"]:
+            if routes and node["id"] in routes:
+                node["support_routes"] = routes[node["id"]]
         return self.file("links.json", json.dumps(document))
+
+    def test_all_source_losses_with_shared_prerequisite_and_independent_result(self):
+        sources = ["log", "audit", "key", "trial", "payment"]
+        routes = {
+            "both": [["used", "paid"]], "summary": [["used"]], "effect": [["trial"]],
+            "paid": [["payment", "key"]], "used": [["log", "key"], ["audit", "key"]],
+        }
+        path = self.graph([*routes, *sources], [], routes)
+        for n in range(len(sources) + 1):
+            for lost in combinations(sources, n):
+                with self.subTest(lost=lost):
+                    live = set(sources).difference(lost)
+                    used = "key" in live and bool({"log", "audit"} & live)
+                    paid = {"payment", "key"} <= live
+                    expected = {
+                        "used": (used, sources[:3]), "summary": (used, sources[:3]),
+                        "paid": (paid, ["payment", "key"]), "effect": ("trial" in live, ["trial"]),
+                        "both": (used and paid, ["log", "audit", "key", "payment"]),
+                    }
+                    result = manuscript.affected(path, [], lost=list(lost))["support_review"]
+                    self.assertEqual(set(result), set(expected))
+                    for key, (available, scope) in expected.items():
+                        mark = "review_with_route" if set(lost).intersection(scope) else "unaffected"
+                        self.assertEqual(result[key]["mark"], mark if available else "review_no_route")
+                        if key != "used":
+                            self.assertEqual(result[key]["available_routes"], [1] if available else [])
+                    alternatives = [i for i, source in enumerate(sources[:2], 1) if {source, "key"} <= live]
+                    self.assertEqual(result["used"]["available_routes"], alternatives)
+
+    def test_edits_and_ordinary_cycles_never_withdraw_prerequisites(self):
+        path = self.graph(["a", "b", "claim", "caption", "other"],
+                          [("a", "claim"), ("claim", "caption"), ("caption", "a"), ("caption", "other")],
+                          {"claim": [["a"], ["b"]], "other": [["b"]]})
+        old = manuscript.affected(path, ["b"])
+        self.assertEqual(set(old), {"scope", "changed", "affected", "note"})
+        self.assertEqual(old["affected"][1]["reached_by"], [{"changed": "b", "path": ["b", "claim"]}])
+        self.assertEqual(manuscript.load_links(path)[1]["a"], ["claim"])
+        result = manuscript.affected(path, ["b"], lost=["a", "a"])
+        self.assertEqual(result["lost"], ["a"])
+        self.assertEqual(result["support_review"], {
+            "claim": {"mark": "review_with_route", "available_routes": [2]},
+            "caption": {"mark": "review_only", "available_routes": None},
+            "other": {"mark": "review_only", "available_routes": [1]},
+        })
+
+    def test_bad_support_declarations_and_invalid_loss_rejected(self):
+        for routes in (None, [], [[]], "a", ["a"], [[1]], [[{}]], [["missing"]], [["c"]],
+                       [["a", "a"]], [["a", "b"], ["b", "a"]], [["a"], ["d"]]):
+            with self.subTest(routes=routes), self.assertRaises(ValueError):
+                path = self.graph(["a", "b", "c", "d"], [], {"c": routes, "d": [["c"]]})
+                manuscript.affected(path, ["a"])
+        path = self.graph(["a", "b"], [], {"b": [["a"]]})
+        for lost in (None, ["missing"], ["b"]):
+            with self.subTest(lost=lost), self.assertRaises(ValueError):
+                manuscript.affected(path, [], lost=lost)
+        path = self.file("bad.json", '{"nodes":[],"nodes":[],"links":[]}')
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            manuscript.affected(path, [], lost=[])
+
+    def test_node_lists_do_not_coerce_strings_or_false_values(self):
+        path = self.graph(["a", "b", "ab", "claim"], [], {"claim": [["a"], ["b"]]})
+        for invalid in ("ab", "", False, 0, {}, {"a"}, [True], [[]], [" "]):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "lost"):
+                    manuscript.affected(path, ["ab"], lost=invalid)
+                with self.assertRaisesRegex(ValueError, "changed"):
+                    manuscript.affected(path, invalid, lost=["ab"])
+        self.assertEqual(manuscript.affected(path, ("ab",), lost=("a",)),
+                         manuscript.affected(path, ["ab"], lost=["a"]))
+
+    def test_deep_support_chain_needs_no_recursion(self):
+        ids = [str(i) for i in range(1500)]
+        path = self.graph(ids[::-1], [], {b: [[a]] for a, b in zip(ids, ids[1:])})
+        result = manuscript.affected(path, [], lost=[ids[0]])
+        self.assertEqual(result["support_review"][ids[-1]]["mark"], "review_no_route")
+
+    def test_path_growth_and_invalid_json_report_stop_before_writing(self):
+        path = self.graph(["a", "b", "c"], [], {"b": [["a"]], "c": [["b"]]})
+        with patch.object(manuscript, "MAX_OUTPUT_BYTES", 48), self.assertRaisesRegex(ValueError, "paths"):
+            manuscript.affected(path, [], lost=["a"])
+        path.write_text(path.read_text(encoding="utf-8").replace('"id": "b"', '"id": "b", "weight": 1e999'),
+                        encoding="utf-8")
+        output = self.root / "invalid.json"
+        run = subprocess.run([sys.executable, "-I", str(SCRIPT), "affected", "--links", str(path),
+                              "--lost", "a", "--output", str(output)], capture_output=True)
+        self.assertEqual(run.returncode, 1, run.stderr)
+        self.assertEqual(run.stdout, b"")
+        self.assertFalse(output.exists())
+
+    def test_cli_lost_with_new_report_only(self):
+        path = self.graph(["a", "b", "claim"], [], {"claim": [["a"], ["b"]]})
+        before = path.read_bytes()
+        report = self.root / "review.json"
+        command = [sys.executable, str(SCRIPT), "affected", "--links", str(path),
+                   "--lost", "a", "--lost", "b", "--output"]
+        result = subprocess.run([*command, str(report)], capture_output=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        saved = json.loads(report.read_bytes())
+        self.assertEqual(json.loads(result.stdout), saved)
+        self.assertEqual(saved["support_review"]["claim"]["mark"], "review_no_route")
+        for target in (path, report):
+            failed = subprocess.run([*command, str(target)], capture_output=True)
+            self.assertEqual(failed.returncode, 1)
+        self.assertEqual(path.read_bytes(), before)
+        self.assertEqual(json.loads(report.read_bytes()), saved)
 
     def test_transitive_cycle_terminates_and_unrelated_node_omitted(self):
         path = self.graph(["A", "B", "C", "D"], [("A", "B"), ("B", "C"), ("C", "A")])

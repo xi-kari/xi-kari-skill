@@ -39,6 +39,20 @@ def _invalid_number(_):
     raise ValueError("数值必须有限")
 
 
+def read_model(path: Path):
+    """Read a bounded model with the same numeric precision for all callers."""
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_INPUT_BYTES + 1)
+    require(len(raw) <= MAX_INPUT_BYTES, "输入超过 512 KiB")
+    model = json.loads(
+        raw.decode("utf-8-sig"),
+        object_pairs_hook=_unique,
+        parse_float=Decimal,
+        parse_constant=_invalid_number,
+    )
+    return model, {"path": str(path.resolve()), "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
 def _serializable(value):
     """Preserve exact decimals and non-integer fractions as strings in JSON."""
     if isinstance(value, Fraction):
@@ -97,24 +111,12 @@ def main(argv=None):
         if args.command == "compute" and args.output is not None:
             require_external_output(args.output, __file__)
             require(not args.output.is_symlink() and not args.output.exists(), "请使用安装目录外的新文件名")
-        with args.model.open("rb") as stream:
-            raw = stream.read(MAX_INPUT_BYTES + 1)
-        require(len(raw) <= MAX_INPUT_BYTES, "输入超过 512 KiB")
-        model = json.loads(
-            raw.decode("utf-8-sig"),
-            object_pairs_hook=_unique,
-            parse_float=Decimal,
-            parse_constant=_invalid_number,
-        )
+        model, source = read_model(args.model)
         result = evaluate(model, validate_only=args.command == "validate")
         report = {
             "format": FORMAT,
             "notice": NOTICE,
-            "input_file": {
-                "path": str(args.model.resolve()),
-                "bytes": len(raw),
-                "sha256": hashlib.sha256(raw).hexdigest(),
-            },
+            "input_file": source,
             "operator": model["operator"],
             "fictional": model["fictional"],
         }

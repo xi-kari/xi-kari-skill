@@ -38,4 +38,6 @@
 
 ## 工具与相关指南
 
+当竞争解释能列成有限情形，并能说明每种情形允许哪些读数时，可按[研究设计](../../references/study-design.md)用 `study_design.py distinguish` 找出仍给出相同读数的不同解释。若读数或情形列不全，说明遗漏可能怎样改变判断，保留材料本身的比较。
+
 `read_source.py`、`claims.py`、`study_design.py` 按实际需要使用。见[结构分析](../../references/analysis.md)、[理论导航](../../references/theory-core.md)、[规则库](../../rules/README.md)、[批判与构想](../../references/critique-and-invention.md)。

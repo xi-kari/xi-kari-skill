@@ -304,13 +304,7 @@ def f1_representation_audit(representation, query, actual_decoder=None, *, _vali
     }
 
 
-def f3_common_actions(admissible, action_universe, observation=None, *, _validate_only=False):
-    """Intersect admissible actions over a given compatible finite state set.
-
-    A nonempty declared action universe fixes the empty-family convention.
-    Observation is a pre-given deterministic state-to-label map, not an
-    optimized observation or a claim of real-world observability.
-    """
+def _action_sets(admissible, action_universe, observation):
     if not isinstance(admissible, dict):
         raise InputError("admissible must be a state-to-action-list mapping")
     states = _names(list(admissible), "states")
@@ -327,8 +321,20 @@ def f3_common_actions(admissible, action_universe, observation=None, *, _validat
         if any(not isinstance(v, str) or not v.strip() or len(v) > 256
                for v in observation.values()):
             raise InputError("observation labels must be nonempty strings of at most 256 characters")
+    return states, actions, sets
+
+
+def f3_common_actions(admissible, action_universe, observation=None, *, _validate_only=False):
+    """Intersect admissible actions over a given compatible finite state set.
+
+    A nonempty declared action universe fixes the empty-family convention.
+    Observation is a pre-given deterministic state-to-label map, not an
+    optimized observation or a claim of real-world observability.
+    """
+    states, actions, sets = _action_sets(admissible, action_universe, observation)
     if _validate_only:
         return
+    universe = set(actions)
 
     def common(members):
         result = universe.copy()
@@ -380,6 +386,133 @@ def f3_common_actions(admissible, action_universe, observation=None, *, _validat
         "scope": "Only the supplied compatible states and declared admissibility. "
                  "No optimality, probability, information value, or authorization is inferred.",
     }
+
+
+def _action_blocks(classes, sets, k):
+    """Lower bound and feasible blocks for one connected but insufficient component."""
+    # Equal menus may always move together into one of their current blocks.
+    menus = [sets[group[0]] for group in classes]
+    n = len(menus)
+    if n > 12:
+        # A failed whole-component intersection proves at least two labels.
+        blocks, shared = [], []
+        for group, menu in zip(classes, menus):
+            for i, current in enumerate(shared):
+                joint = current & menu
+                if len(joint) >= k:
+                    shared[i] = joint
+                    blocks[i].extend(group)
+                    break
+            else:
+                blocks.append(group.copy())
+                shared.append(menu)
+        return 2, blocks
+
+    # Subset DP. Choose the block of the first menu, then reuse the optimum
+    # for the remainder. All proper subsets have smaller numeric masks.
+    count = [0] * (1 << n)
+    choice = [0] * (1 << n)
+    for mask in range(1, 1 << n):
+        joint = set.intersection(*(menu for i, menu in enumerate(menus) if mask & (1 << i)))
+        if len(joint) >= k:
+            count[mask], choice[mask] = 1, mask
+            continue
+        first = mask & -mask
+        rest = mask ^ first
+        count[mask], choice[mask] = 1 + count[rest], first
+        sub = (rest - 1) & rest
+        while sub and count[mask] > 2:
+            block = sub | first
+            if count[block] == 1 and 1 + count[rest ^ sub] < count[mask]:
+                count[mask], choice[mask] = 1 + count[rest ^ sub], block
+            sub = (sub - 1) & rest
+    blocks = []
+    mask = (1 << n) - 1
+    while mask:
+        block = choice[mask]
+        blocks.append([s for i, group in enumerate(classes) if block & (1 << i) for s in group])
+        mask ^= block
+    return len(blocks), blocks
+
+
+def common_action_partitions(admissible, action_universe, k=1, observation=None, *, _validate_only=False):
+    """Compare free state encodings retaining at least k common actions per label."""
+    states, actions, sets = _action_sets(admissible, action_universe, observation)
+    _integer(k, "k", 1)
+    if _validate_only:
+        return
+
+    def ordered(values):
+        return [a for a in actions if a in values]
+
+    def common(block):
+        return set.intersection(*(sets[s] for s in block))
+
+    menus = {s: frozenset(sets[s]) for s in states}
+    insufficient = [s for s in states if len(sets[s]) < k]
+    result = {
+        "contract": "Finite common-action partitions under free encoding",
+        "k": k, "feasible": not insufficient, "insufficient_states": insufficient,
+        "coarsest_partition": None, "conflicting_component": None,
+        "minimum_labels": None, "label_bounds": None, "witness_partition": None,
+        "full_menu_partition": _partition(states, menus),
+        "observation_groups": None, "observation_sufficient": None,
+        "scope": "Labels may encode any given state. No real observability, cost, "
+                 "action preference or authorization is inferred.",
+    }
+    if observation is not None:
+        groups = []
+        for block in _partition(states, observation):
+            joint = common(block)
+            groups.append({
+                "observation": observation[block[0]], "states": block,
+                "sufficient": len(joint) >= k, "common_actions": ordered(joint),
+                "lost_actions": {s: ordered(sets[s] - joint) for s in block},
+            })
+        result.update(observation_groups=groups, observation_sufficient=all(g["sufficient"] for g in groups))
+    if insufficient:
+        return result
+
+    # Every edge can form a legal pair with all other states as singletons.
+    # A coarsest partition must join all edges. No legal block crosses components.
+    unseen = set(states)
+    lower, witness = 0, []
+    for seed in states:
+        if seed not in unseen:
+            continue
+        unseen.remove(seed)
+        queue = deque([seed])
+        component, edges = [seed], []
+        while queue:
+            left = queue.popleft()
+            for right in states:
+                if right in unseen and len(sets[left] & sets[right]) >= k:
+                    unseen.remove(right)
+                    queue.append(right)
+                    component.append(right)
+                    edges.append([left, right])
+        joint = common(component)
+        if len(joint) >= k:
+            lower += 1
+            witness.append(component)
+            continue
+        if result["conflicting_component"] is None:
+            result["conflicting_component"] = {
+                "states": component, "common_actions": ordered(joint), "spanning_edges": edges,
+            }
+        bound, blocks = _action_blocks(_partition(component, menus), sets, k)
+        if result["observation_sufficient"]:
+            observed = _partition(component, observation)
+            if len(observed) < len(blocks):
+                blocks = observed
+        lower += bound
+        witness.extend(blocks)
+    if result["conflicting_component"] is None:
+        result["coarsest_partition"] = witness
+    result.update(label_bounds={"lower": lower, "upper": len(witness)}, witness_partition=witness)
+    if lower == len(witness):
+        result["minimum_labels"] = lower
+    return result
 
 
 def _fields(value, required, optional=(), *, label="object"):
@@ -724,6 +857,7 @@ OPERATORS = {
     "task_partition": (f6_task_partition, ("states", "actions", "transitions", "H"), ("query", "queries")),
     "representation_audit": (f1_representation_audit, ("representation", "query"), ("actual_decoder",)),
     "common_actions": (f3_common_actions, ("admissible", "action_universe"), ("observation",)),
+    "common_action_partitions": (common_action_partitions, ("admissible", "action_universe"), ("k", "observation")),
     "resource_schedule": (resource_schedule, ("horizon", "resources", "tasks", "search_budget"), ()),
     "condition_search": (condition_search, ("variables", "admissible_assignments", "admissible_table_complete", "search_budget"), ()),
     "relation_chain": (relation_chain, ("layers", "relations"), ()),

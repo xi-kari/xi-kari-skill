@@ -6,6 +6,7 @@ import argparse
 from collections import deque
 from dataclasses import dataclass
 import difflib
+from graphlib import TopologicalSorter
 import hashlib
 import io
 import json
@@ -15,6 +16,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
+    from finite_tools import MAX_OUTPUT_BYTES, _encode_report
     from xikari_paths import require_external_output
 finally:
     sys.path.pop(0)
@@ -215,10 +217,45 @@ def merge(base: Path, current: Path, candidate: Path, output: Path, conflict_out
     return {"status": "merged", "output": str(output.resolve())}
 
 
-def load_links(path: Path) -> tuple[dict, dict]:
-    value = json.loads(read_text(path).lstrip("\ufeff"))
+def _unique_fields(pairs: list) -> dict:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate JSON field in links file")
+    return result
+
+
+def _support_order(nodes: dict, adjacency: dict) -> list[str]:
+    # Only explicit prerequisites must form a DAG. Include them in ordinary
+    # location searches as well, without requiring duplicate links.
+    prerequisites = TopologicalSorter()
+    for key, node in nodes.items():
+        if "support_routes" not in node:
+            continue
+        routes = node["support_routes"]
+        if not isinstance(routes, list) or not routes:
+            raise ValueError(f"Node {key} needs a nonempty support_routes array")
+        seen = set()
+        for group in routes:
+            if not isinstance(group, list) or not group:
+                raise ValueError(f"Each support route for {key} needs at least one node id")
+            for source in group:
+                if not isinstance(source, str) or source not in nodes:
+                    raise ValueError(f"Unknown prerequisite for {key}: {source!r}")
+                adjacency[source][key] = None
+            signature = frozenset(group)
+            if len(signature) != len(group) or signature in seen:
+                raise ValueError(f"Duplicate prerequisite or route for {key}")
+            seen.add(signature)
+            prerequisites.add(key, *group)
+    return [key for key in prerequisites.static_order() if "support_routes" in nodes[key]]
+
+
+def _load_graph(path: Path) -> tuple[dict, dict, list[str]]:
+    value = json.loads(read_text(path).lstrip("\ufeff"), object_pairs_hook=_unique_fields)
     if not isinstance(value, dict) or not isinstance(value.get("nodes"), list) or not isinstance(value.get("links"), list):
         raise ValueError("Links file must contain nodes and links arrays")
+    if "support_routes" in value:
+        raise ValueError("Declare support_routes on individual nodes")
     nodes = {}
     for node in value["nodes"]:
         if not isinstance(node, dict) or not isinstance(node.get("id"), str) or not node["id"].strip():
@@ -228,6 +265,8 @@ def load_links(path: Path) -> tuple[dict, dict]:
         location = node.get("location")
         if not isinstance(location, dict) or not isinstance(location.get("path"), str) or not location["path"].strip():
             raise ValueError(f"Node needs a location.path: {node['id']}")
+        if "support_routes" in location:
+            raise ValueError(f"Declare support_routes on node {node['id']}, outside location")
         if "line" in location and (type(location["line"]) is not int or location["line"] < 1):
             raise ValueError(f"Node location.line must be a positive integer: {node['id']}")
         for field in ("heading", "anchor"):
@@ -236,27 +275,74 @@ def load_links(path: Path) -> tuple[dict, dict]:
         if "label" in node and not isinstance(node["label"], str):
             raise ValueError(f"Node label must be a string: {node['id']}")
         nodes[node["id"]] = node
-    adjacency = {key: [] for key in nodes}
+    adjacency = {key: {} for key in nodes}
     for link in value["links"]:
         if not isinstance(link, dict):
             raise ValueError("Each link must be an object with source and dependent")
+        if "support_routes" in link:
+            raise ValueError("Declare support_routes on individual nodes")
         source, dependent = link.get("source"), link.get("dependent")
         if not isinstance(source, str) or not isinstance(dependent, str) or source not in nodes or dependent not in nodes:
             raise ValueError(f"Link refers to an unknown node: {source!r} -> {dependent!r}")
-        if dependent not in adjacency[source]:
-            adjacency[source].append(dependent)
+        adjacency[source][dependent] = None
+    order = _support_order(nodes, adjacency)
+    return nodes, {key: list(edges) for key, edges in adjacency.items()}, order
+
+
+def load_links(path: Path) -> tuple[dict, dict]:
+    nodes, adjacency, _ = _load_graph(path)
     return nodes, adjacency
 
 
-def affected(links: Path, changed: list[str]) -> dict:
-    nodes, adjacency = load_links(links)
-    origins = list(dict.fromkeys(changed))
-    if not origins:
-        raise ValueError("Specify at least one changed node")
+def _support_review(nodes: dict, order: list[str], lost: list[str], origins: dict, paths: dict) -> dict:
+    # Losing one alternative warrants review downstream. Only losing all
+    # alternatives makes this node unavailable as a prerequisite.
+    touched = set(lost)
+    unavailable = set(lost)
+    review = {}
+    for key in order:
+        routes = nodes[key]["support_routes"]
+        remaining = [i for i, group in enumerate(routes, 1) if unavailable.isdisjoint(group)]
+        if any(not touched.isdisjoint(group) for group in routes):
+            touched.add(key)
+        if not remaining:
+            unavailable.add(key)
+            mark = "review_no_route"
+        elif key in touched:
+            mark = "review_with_route"
+        else:
+            mark = "review_only" if paths[key] or key in origins else "unaffected"
+        review[key] = {"mark": mark, "available_routes": remaining}
+    for key, reached_by in paths.items():
+        if reached_by and key not in origins and key not in review:
+            review[key] = {"mark": "review_only", "available_routes": None}
+    return review
+
+
+def _node_ids(values, option: str) -> list[str]:
+    if not isinstance(values, (list, tuple)) or any(not isinstance(key, str) or not key.strip() for key in values):
+        raise ValueError(f"{option} must be a list or tuple of nonempty node ids")
+    return list(dict.fromkeys(values))
+
+
+def affected(links: Path, changed: list[str] | tuple[str, ...], *,
+             lost: list[str] | tuple[str, ...] | None = None) -> dict:
+    nodes, adjacency, order = _load_graph(links)
+    edits = _node_ids(changed, "changed")
+    withdrawn = [] if lost is None else _node_ids(lost, "lost")
+    for key in withdrawn:
+        if key not in nodes or "support_routes" in nodes[key]:
+            raise ValueError(f"Lost id must be a declared source without support_routes: {key}")
+    origins = dict.fromkeys([*edits, *withdrawn])
+    if not origins and lost is None:
+        raise ValueError("Specify at least one --changed or --lost node")
     for origin in origins:
         if origin not in nodes:
             raise ValueError(f"Unknown changed node: {origin}")
     paths = {key: [] for key in nodes}
+    # Every retained path entry needs at least 12 bytes in the indented
+    # CLI report. Bound repeated long paths before materializing the report.
+    remaining = MAX_OUTPUT_BYTES // 12
     for origin in origins:
         visited = {origin}
         queue = deque([(origin, [origin])])
@@ -267,14 +353,23 @@ def affected(links: Path, changed: list[str]) -> dict:
                     continue
                 visited.add(dependent)
                 next_route = route + [dependent]
-                paths[dependent].append({"changed": origin, "path": next_route})
+                if dependent not in origins:
+                    remaining -= len(next_route)
+                    if remaining < 0:
+                        raise ValueError("Too many dependency paths for one report. Narrow the graph.")
+                    paths[dependent].append({"changed": origin, "path": next_route})
                 queue.append((dependent, next_route))
-    return {
+    result = {
         "scope": "explicit_dependencies_only",
         "changed": [nodes[key] for key in origins],
         "affected": [dict(node, reached_by=paths[key]) for key, node in nodes.items() if paths[key] and key not in origins],
         "note": "Only declared dependencies are listed. Read the actual manuscript to assess semantic effects and branch adoption.",
     }
+    if lost is not None:
+        result["lost"] = withdrawn
+        result["support_review"] = _support_review(nodes, order, withdrawn, origins, paths)
+        result["note"] += " Route numbers reflect declared losses only. Check evidence and counterevidence separately."
+    return result
 
 
 def parser() -> argparse.ArgumentParser:
@@ -294,7 +389,8 @@ def parser() -> argparse.ArgumentParser:
     merge_parser.add_argument("--conflicts", type=Path)
     affected_parser = commands.add_parser("affected", help="Follow explicitly declared dependencies")
     affected_parser.add_argument("--links", type=Path, required=True)
-    affected_parser.add_argument("--changed", action="append", required=True)
+    affected_parser.add_argument("--changed", action="append", default=[], help="Locate dependents of an edit (repeatable)")
+    affected_parser.add_argument("--lost", action="append", help="Review loss of a declared source (repeatable)")
     affected_parser.add_argument("--output", type=Path)
     return argument_parser
 
@@ -309,12 +405,15 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "merge":
             result = merge(args.base, args.current, args.candidate, args.output, args.conflicts)
         else:
-            result = affected(args.links, args.changed)
+            result = affected(args.links, args.changed, lost=args.lost)
+            payload = _encode_report(result)
             if args.output is not None:
-                write_new(args.output, json_bytes(result))
+                write_new(args.output, payload)
+            sys.stdout.write(payload.decode("utf-8"))
+            return 0
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 2 if result.get("status") == "conflict" else 0
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
 

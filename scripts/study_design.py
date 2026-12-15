@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Turn unresolved substantive questions into an executable study design.
 
-Each competing proposition must name at least one observation that would tell it
-apart from the others; a design where nothing distinguishes them is refused rather
-than passed along. Fields may be left out — missing stays missing and is reported
+Each competing proposition must name a proposed distinguishing observation.
+Optionally test an explicit model of possible readings against the propositions.
+Fields may be left out — missing stays missing and is reported
 as missing, never filled with a zero or a plausible-looking default. The tool does
 not judge whether the research is worth doing, whether the observations are
 obtainable, or whether any source is trustworthy.
@@ -22,6 +22,7 @@ import tempfile
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
+    import math_reasoning
     from xikari_paths import require_external_output
 finally:
     sys.path.pop(0)
@@ -54,7 +55,8 @@ class StudyDesignError(ValueError):
 
 
 def read_design(path: Path) -> dict:
-    data = Path(path).read_bytes()
+    with Path(path).open('rb') as stream:
+        data = stream.read(4 * 1024 * 1024 + 1)
     if len(data) > 4 * 1024 * 1024:
         raise StudyDesignError('研究设计超过4MiB，请拆分为多个设计。')
     text = data.decode('utf-8-sig')
@@ -88,7 +90,8 @@ def text_list(item, field, where):
 
 
 def validate_design(design) -> dict:
-    if not isinstance(design, dict) or design.get('schema_version') != 1:
+    if (not isinstance(design, dict) or type(design.get('schema_version')) is not int
+            or design['schema_version'] != 1):
         raise StudyDesignError('研究设计须为schema_version=1的JSON对象。')
     extra = set(design) - {'schema_version', 'question', 'propositions', *SUBSTANTIVE}
     if extra:
@@ -161,6 +164,31 @@ def validate_design(design) -> dict:
                          for item in reported],
         'missing': missing_top,
         'notice': NOTICE,
+    }
+
+
+def distinguish(report: dict, model_path: Path) -> dict:
+    """Link a validated design to a categorical observations model by answer ID."""
+    ids = {item['id'] for item in report['propositions']}
+    if None in ids or len(ids) < 2:
+        raise StudyDesignError('区分试算至少需要两个命题，且每个命题都须填写 id。')
+    model, source = math_reasoning.read_model(model_path)
+    if not isinstance(model, dict) or model.get('operator') != 'observations' or model.get('target') != {'kind': 'tag'}:
+        raise StudyDesignError('区分试算只接受 observations 模型，target.kind 须为 tag。')
+    if model.get('question') != report['question']:
+        raise StudyDesignError('模型与研究设计的 question 不一致。')
+    result = math_reasoning.evaluate(model)
+    # Match the original hypotheses, including those already excluded by seen.
+    answers = {row['id']: row['answer'] for row in model['rows']}
+    known = set(answers.values()) - {None}
+    if known != ids:
+        raise StudyDesignError(f'模型 answer 与命题 id 不符，缺少 {sorted(ids - known)}，未声明 {sorted(known - ids)}。')
+    return {
+        'format': 'xikari-study-observations-1',
+        'question': report['question'], 'scope': model['scope'], 'fictional': model['fictional'],
+        'model_sha256': source['sha256'], 'row_answers': answers, 'result': result,
+        'propositions': report['propositions'], 'missing': report['missing'],
+        'notice': '只按所列情形、允许的读数及组合计算。请复核命题与情形的对应、遗漏的解释、测量依据和采集权限。',
     }
 
 
@@ -276,6 +304,8 @@ def main(argv=None) -> int:
     parser.add_argument('--design', type=Path, required=True, help='研究设计 JSON')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('validate', help='校验结构并报告缺失；不写文件')
+    distinguish_cmd = commands.add_parser('distinguish', help='用列举的可能读数检查能否区分竞争命题')
+    distinguish_cmd.add_argument('--model', type=Path, required=True, help='observations 类别模型 JSON')
     render = commands.add_parser('render', help='生成可读的研究与采集说明')
     render.add_argument('--output', '-o', type=Path, required=True, help='安装目录之外的输出文件')
     render.add_argument('--force', action='store_true', help='仅覆盖本工具先前生成的说明')
@@ -285,14 +315,16 @@ def main(argv=None) -> int:
             raise StudyDesignError('输出路径与研究设计输入是同一个文件；为避免覆盖输入，请改用其他路径。')
         design = read_design(args.design)
         report = validate_design(design)
-        if args.command == 'validate':
+        if args.command == 'distinguish':
+            report = distinguish(report, args.model)
+        if args.command != 'render':
             print(json.dumps(report, ensure_ascii=False, indent=2))
             return 0
         target = write_document(render_markdown(report, design), args.output, args.force)
         print(json.dumps({'output': str(target.resolve()), 'missing': report['missing'],
                           'notice': report['notice']}, ensure_ascii=False))
         return 0
-    except (OSError, UnicodeError, StudyDesignError, ValueError) as error:
+    except (OSError, ValueError, ArithmeticError, RecursionError) as error:
         print(f'研究设计处理失败：{error}', file=sys.stderr)
         return 2
 

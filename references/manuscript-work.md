@@ -70,9 +70,48 @@ python "$skillRoot/scripts/manuscript.py" merge --base "$taskRoot/分支/共同�
 python "$skillRoot/scripts/manuscript.py" affected --links "$taskRoot/工作/稿件关系.json" --changed "claim.scope" --output "$taskRoot/工作/影响位置.json"
 ```
 
-可重复 `--changed`。输出分别列出已改变节点、沿显式依赖可达的其他节点和一条到达路径；多个变化源分别保留。循环会去重遍历，不会无限展开。未知节点、重复节点 ID 或非法定位会报错，避免把写错 ID 当成没有影响。结果不把已经列作变化源的节点再列为待查节点。
+可重复 `--changed`。输出分别列出已改变节点、沿显式依赖可达的其他节点和一条到达路径；多个变化源分别保留。循环会去重遍历，不会无限展开。未知节点、重复节点 ID 或非法定位会报错，避免把写错 ID 当成没有影响。结果不把已经列作变化源的节点再列为待查节点。长链和多个起点会重复列出路径，命令行报告上限为 32 MiB，超限会在写出前报错。按待查结论缩小图时，保留该结论的所有相关前提和本次失效来源。
 
 这份图只覆盖作者明确写出的关系。工具不能发现全部语义依赖、检查关系真实性或给整篇逻辑一致性证明。没有列出的摘要、案例或图也可能需要修改；作者仍要按实际意义传播检查。不要求给每段编号，也不为了使用工具而给简单问题建图。
+
+## 复核已失效的依据
+
+只有作者已确认某个来源不能再承担原来的证明作用时，才用 `--lost`。一般改稿沿用 `--changed`。新材料直接反驳判断、原件暂时取不到、公开范围受限、执行授权终止，分别核对冲突内容、可核验性、公开边界和行动权限，不能一律登记为来源失效。
+
+例如，把以下关系保存为 `$taskRoot/工作/依据.json`。日志与独立复核记录都需要正确的案件对应表，才能说明本案已经采用某项安排。若复核记录只是日志的转录，先登记其对日志的依赖。
+
+```json
+{
+  "nodes": [
+    {"id": "log", "location": {"path": "日志.csv"}},
+    {"id": "audit", "location": {"path": "复核.md"}},
+    {"id": "key", "location": {"path": "案件对应表.csv"}},
+    {"id": "claim.used", "location": {"path": "稿件.md", "heading": "采用情况"},
+     "support_routes": [["log", "key"], ["audit", "key"]]},
+    {"id": "summary", "location": {"path": "稿件.md", "heading": "摘要"}}
+  ],
+  "links": [{"source": "claim.used", "dependent": "summary"}]
+}
+```
+
+节点的 `support_routes` 每组内的前提缺一不可，各组可以替代。每个前提必须指向已列节点，可再有自己的依据。前提关系不得成环，不能填空组、组内重复项或重复路线。前提自动纳入稿件定位，无需再写 `links`。普通 `links` 可成环，只传播复核要求。
+
+```powershell
+python "$skillRoot/scripts/manuscript.py" affected --links "$taskRoot/工作/依据.json" --lost log
+python "$skillRoot/scripts/manuscript.py" affected --links "$taskRoot/工作/依据.json" --lost log --lost audit
+python "$skillRoot/scripts/manuscript.py" affected --links "$taskRoot/工作/依据.json" --lost key --changed log
+```
+
+`--lost` 只能指定没有自身依据路线的来源节点。每次都列出本次复核中全部失效来源。它们同时计入定位起点 `changed`，另以 `lost` 单列。仅用 `--changed` 时只定位。使用 `--lost` 时，`support_review` 以节点编号为键，列出所有已声明路线的节点及其他被波及的位置。路线按声明顺序从 1 编号。
+
+| 标记 | 需要复核的内容 |
+| --- | --- |
+| `review_with_route` | 前提受影响，`available_routes` 仍有候选。只失去日志时，检查第 2 路能否独立承担原句，删改“两路互证”等表述。 |
+| `review_no_route` | 所列路线均已中断。两份记录均失效或共同对应表失效，均需重找依据或收窄原句，不能由此推断实际没有采用。 |
+| `review_only` | 一般修改或普通关联提示核对原文。示例中的摘要需重读，未声明路线时 `available_routes` 为 `null`。 |
+| `unaffected` | 本次变动未触及所列关系。仍需另查未登记的依赖。 |
+
+同一判断可直接用[主张台账](claim-ledger.md)的编号作节点 `id`。需跨轮复核时，作者核实后在[任务状态](task-state.md)的 `revisit` 写明判断及原因，`ref` 指向任务状态中已存在的条目或轮次。工具不读写两份台账，也不根据剩余路线确认主张成立。
 
 ## 三种典型用法
 

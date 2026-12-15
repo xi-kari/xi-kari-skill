@@ -214,6 +214,47 @@
         }
       }
     },
+    "common-action-partitions": {
+      "schema_version": 1,
+      "title": "唯一的最少标签解与另一个合法分组不可比较",
+      "fictional": true,
+      "assumptions": [
+        "给定四个状态的动作资格，每个标签至少保留一种共同动作。"
+      ],
+      "boundaries": [
+        "可自由给状态编码，实际观察的可得性与成本另行核实。"
+      ],
+      "operator": "common_action_partitions",
+      "input": {
+        "admissible": {
+          "s1": [
+            "a"
+          ],
+          "s2": [
+            "a",
+            "b"
+          ],
+          "s3": [
+            "b",
+            "c"
+          ],
+          "s4": [
+            "c"
+          ]
+        },
+        "action_universe": [
+          "a",
+          "b",
+          "c"
+        ],
+        "observation": {
+          "s1": "left",
+          "s2": "middle",
+          "s3": "middle",
+          "s4": "right"
+        }
+      }
+    },
     "schedule-shared-capacity": {
       "schema_version": 1,
       "title": "单项各自可行，共享时段联合无解",
