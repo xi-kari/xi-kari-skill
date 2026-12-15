@@ -43,6 +43,7 @@ class PortableRuntimeTests(unittest.TestCase):
         self.input = self.work / "完整 正文.md"
         self.input.write_text("# 任务案例\n\n第一段材料。\n\n第二段材料。\n", encoding="utf-8")
         self.model = self.install / "assets/examples/condition-project.json"
+        self.math_command = ("math_reasoning.py", "--model", self.install / "assets/examples/math-groups.json", "compute")
         self.record = self.install / "assets/examples/case-record.json"
 
     def command(self, script, *arguments, cwd=None, success=True):
@@ -87,9 +88,21 @@ class PortableRuntimeTests(unittest.TestCase):
         self.assertEqual((self.work / "合稿.md").read_bytes(), candidate.read_bytes())
         self.unchanged()
 
+    def test_math_reasoning_runs_from_copied_install_and_saves_external_report(self):
+        report = json.loads(self.command(*self.math_command).stdout)
+        self.assertEqual(report["status"], "computed")
+        result = report["result"]
+        self.assertEqual(result["status"], "unresolved")
+        self.assertEqual((result["lower"], result["upper"]), (-1, 2))
+        output = self.work / "数学 推演" / "范围.json"
+        self.command(*self.math_command, "--output", output)
+        self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["result"], result)
+        self.unchanged()
+
     def reject_outputs(self, output, cwd=None):
         self.command("evidence.py", "--catalog", output / "materials.json", "add", self.input, "--id", "source", cwd=cwd, success=False)
         self.command("condition_lab.py", self.model, "--output", output, "--force", cwd=cwd, success=False)
+        self.command(*self.math_command, "--output", output / "范围.json", cwd=cwd, success=False)
         self.command("casebook.py", "--library", output / "library.json", "add", "--record", self.record, cwd=cwd, success=False)
         self.command("manuscript.py", "snapshot", "--root", self.work, "--file", self.input.name, "--output-dir", output / "snapshot", cwd=cwd, success=False)
         self.command("manuscript.py", "compare", "--current", self.input, "--candidate", self.input, "--output", output / "difference.txt", cwd=cwd, success=False)

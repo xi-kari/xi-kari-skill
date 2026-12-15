@@ -47,5 +47,6 @@ python "$skillRoot/scripts/domain_cards.py" --library "$taskRoot/领域卡" chec
 | 跨作者或跨轮恢复实际工作 | `task_state` 任务状态 |
 | 需要他人继续采集可区分的材料 | `study_design` 研究设计 |
 | 状态、动作、时段或关系能够明确列举的计算 | [有限工具](finite-tools.md)的六种模型 |
+| 检查各组提速后总体变慢的原因，或判断再量一次能否分清两种解释 | [条件、权重与区分观察](math-reasoning.md)和[复算示例](math-tools.md) |
 
 有限工具的分组、排程和组合搜索只在输入的模型内成立；搜索未完成与已证明无解分开。其余专门操作见[能力操作](capability-operations.md)，只选与任务有关的部分。

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "fictional": true,
+  "operator": "observations",
+  "question": "每天办完80件，初审独立扩容10件/日，日完成量会增加多少？",
+  "scope": "教学假设。日完成量为来件、初审、复核三者的最小值。来件固定100，初审与复核各取80或100。排除不符合日完成80的情形。无跨日积压或资源挤占。",
+  "target": {"kind": "scalar", "unit": "件/日", "tolerance": 0},
+  "signals": {
+    "初审上限": {"kind": "scalar", "unit": "件/日", "usable": true, "basis": "假设有独立、无误差的产能记录"},
+    "复核上限": {"kind": "scalar", "unit": "件/日", "usable": true, "basis": "假设有独立、无误差的产能记录"},
+    "再读总量": {"kind": "scalar", "unit": "件/日", "usable": true, "basis": "同日报表的副本"},
+    "员工明细": {"kind": "tag", "usable": false, "basis": "本题无需个人信息"}
+  },
+  "bundles": [["初审上限","复核上限","再读总量"]],
+  "rows": [
+    {"id":"仅初审受限","answer":10,"readings":{"初审上限":80,"复核上限":100,"再读总量":80}},
+    {"id":"仅复核受限","answer":0,"readings":{"初审上限":100,"复核上限":80,"再读总量":80}},
+    {"id":"两处都受限","answer":0,"readings":{"初审上限":80,"复核上限":80,"再读总量":80}}
+  ]
+}

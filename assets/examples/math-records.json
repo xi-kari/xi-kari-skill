@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "fictional": true,
+  "operator": "observations",
+  "question": "更正是否已经进入实际执行？",
+  "scope": "虚构流程。只核对该案此次执行的版本，假定执行日志完备且版本可追溯。保留并行政策更新的解释。",
+  "target": {"kind":"tag"},
+  "signals": {
+    "回执":{"kind":"tag", "usable":true, "basis":"同案已知收件凭据"},
+    "界面":{"kind":"tag", "usable":true, "basis":"更正字段显示值"},
+    "执行版本":{"kind":"tag", "usable":true, "basis":"可核验的去标识化执行日志"},
+    "个人身份":{"kind":"tag","usable":false,"basis":"此问题无需知道投诉人身份"}
+  },
+  "seen":{"回执":"已收","界面":"新值"},
+  "rows":[
+    {"id":"只收件","answer":"未采用","readings":{"回执":"已收","界面":"旧值","执行版本":"旧版"}},
+    {"id":"仅改界面","answer":"未采用","readings":{"回执":"已收","界面":"新值","执行版本":"旧版"}},
+    {"id":"反馈促成执行","answer":"已采用","readings":{"回执":"已收","界面":"新值","执行版本":"新版"}},
+    {"id":"并行政策促成执行","answer":"已采用","readings":{"回执":"已收","界面":"新值","执行版本":"新版"}}
+  ]
+}
