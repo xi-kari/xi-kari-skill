@@ -165,6 +165,8 @@ Two optional entries reuse the eight routes and twelve modules without adding a 
 
 [Three sample domain cards](references/domains/README.md), for organizational collaboration, learning and technical maintenance, each cover a bounded task with cited sources: the Scrum Guide 2020 and the OR-Tools scheduling guide; the EU Council Recommendation on micro-credentials and *How People Learn*; RFC 9110 and the Google SRE book. They show how a card is written and are no substitute for the materials of your own organization, course or system; the cards that matter are the ones you build up in your own tasks. [Finite tools](references/finite-tools.md) compute, on explicitly listed states, actions, time slots or relations, task distinctions, common actions, joint schedules (with a proof when total capacity falls short), condition combinations and end-to-end witnesses.
 
+“Both simple and complex cases got faster. Why did the average time go up?” In [this example](assets/examples/math-composition.json), the share of complex cases rose from 20% to 80%. At the average case mix across the two periods, faster processing saved 1.5 minutes per case. The shift in case mix added 5.7 minutes, for a net increase of 4.2 minutes. Ask in everyday language. When it matters, Xikari can [check the range of possible effects and identify which observations could change the answer](references/math-reasoning.md).
+
 ```text
 $xi-kari-skill Research the attached registers and change notes for two training cohorts. Completion
 went up; can we say teaching and employment both improved?
@@ -230,6 +232,7 @@ All tools are optional Python scripts that use only the standard library and nee
 | `condition_lab.py` | run explicit formulas and constraints and export a page for switching among all computed combinations | interpolate, or present model results as feasible in reality |
 | `domain_cards.py` | domain cards: list the scope and date of each card in a library, check card headers, the theory version relied on and section references | write any file (it is read-only), or judge whether the definitions on a card are right |
 | `finite_tools.py` | finite models: task partitions, representation audits, common actions, joint schedules, condition combinations and end-to-end witnesses | hold outside the listed model, or report an exhausted search budget as infeasibility |
+| [`math_reasoning.py`](references/math-tools.md) | bounds under joint constraints, thresholds, interactions, changes in composition and observations with measurement error | assign arbitrary scores to unknowns, establish causation or grant permission |
 | `manuscript.py` | draft snapshots, diffs, merging non-overlapping edits, tracking dependencies | decide for the author whether meaning carries over |
 | `task_state.py` | record across turns what is decided, open, due for review or withdrawn | record your approval as a fact |
 | `casebook.py` | build a case library in a directory you choose | write to global memory or presume structural similarity |

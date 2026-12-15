@@ -114,6 +114,8 @@ R4 按[条件前瞻模块](modules/forecast/MODULE.md)完成 F0—F12：适格�
 
 使用[分析能力](references/reasoning-capabilities.md)和[批判与构想](references/critique-and-invention.md)，主动辨认隐藏前提、不同问题表示、竞争机制、历史形成、跨尺度差异、被转移的成本、反事实与新路径。贡献不只在改变首选，也在解释形成、支持或限定局部判断、澄清适用范围、揭示代价、理解失败和提出新问题。一个词、一种说法或一个被笼统命名的现象承着结论的重量时，先按[解构](references/deconstruction.md)拆开，再建对象、比机制；拆开是为了分别判断，不是为了否定。需要从已有理解系统地推出新的命题与问题时，按[生成](references/generation.md)工作：生成可以大胆，一条陈述有多强仍只由它的依据决定。
 
+遇到“哪项影响大”“够不够”“还缺什么材料”，若答案取决于取值、组合或观测精度，按[条件、权重与区分观察](references/math-reasoning.md)检查。能确定的直接回答，有分歧时给出会改变答案的条件和能分清它们的观察。由分析者按需复算，用户无需另行点名或填表。没有依据的量不赋分。
+
 复杂问题还须主动发现并展开尚未进入分析的重要分支。按[问题展开](references/problem-exploration.md)为关键连接提供相称理由：因果与动态连接说明实际相关的载体、通道、条件、时钟与竞争解释；概念、形式和证据连接分别论证定义区别、前提推导与支持范围；规范连接说明价值前提、受影响位置与冲突取舍。各部分形成局部判断，再综合实际存在的资源、反馈、时间依赖与价值冲突；不能用增加标题、术语或并列报告代替这些工作。
 
 不能因已猜到结论、节省 token、追求响应速度或避免长文而省略必要分析。不得只保留最容易支持当前结论的材料，不以“主结论不变”删去有实质作用的解释、反例或路径。完整分析允许互补条件、局部排序和不可区分机制；明确判断不要求虚构唯一根因。
@@ -156,6 +158,7 @@ R4 按[条件前瞻模块](modules/forecast/MODULE.md)完成 F0—F12：适格�
 | 研究完整稿、解释边界与来源更正后的局部修订 | [研究入口](modules/research/MODULE.md)、[持续对话](references/continuation.md) |
 | 领域词义、口径与可复用的领域卡 | [映射入口](modules/domain-mapping/MODULE.md)、[领域卡](references/domains/README.md)，`domain_cards.py` |
 | 有限状态区别、共同动作、排程与关系接续 | [有限工具](references/finite-tools.md)，`finite_tools.py` |
+| 权重范围、交互、构成变化与带误差的区分观察 | [数学工具](references/math-tools.md)，`math_reasoning.py` |
 | 候选的来路、身份与检验状态 | [候选账本](references/candidate-ledger.md)，`candidates.py` |
 | 多轮稿件与用户外部编辑 | [稿件工作](references/manuscript-work.md) |
 | 跨轮已决定、未决、复核与撤回 | [任务状态](references/task-state.md)，`task_state.py` |

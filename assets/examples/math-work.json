@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "fictional": true,
+  "operator": "bounds",
+  "question":"两类工作分开做时，单做一项甲是否至少比单做一项乙多用时 1 小时？",
+  "scope":"教学构造。总用时 T(x,y)=a·x+b·y+h·x·y，基线为零。仅比较 x=0,1,2 与 y=0,1 的同口径批次。无外推。观察对象均为题设中可追溯的历史记录。",
+  "role":"coefficients",
+  "parameters":{"a":"小时/项甲","b":"小时/项乙","h":"小时/对"},
+  "target":{"form":{"a":1,"b":-1},"unit":"小时","rule":"at_least","threshold":1},
+  "constraints":[
+    {"id":"一甲一乙","form":{"a":1,"b":1,"h":1},"low":10,"high":10,"unit":"小时","basis":"同口径批次总时长，假设无误差"},
+    {"id":"两甲一乙","form":{"a":2,"b":1,"h":2},"low":16,"high":16,"unit":"小时","basis":"同口径批次总时长，假设无误差"},
+    {"id":"联动范围","form":{"h":1},"low":-4,"high":4,"unit":"小时/对","basis":"仅供压力测试的假设范围，无经验含义"}
+  ],
+  "signals":{
+    "再核一甲一乙":{"usable":true,"basis":"同一报表原始数据","form":{"a":1,"b":1,"h":1},"unit":"小时","error":0},
+    "单做乙":{"usable":true,"basis":"同一口径，记录精确","form":{"b":1},"unit":"小时","error":0},
+    "单做甲的约数":{"usable":true,"basis":"历史读数绝对误差不超过四分之一小时","form":{"a":1},"unit":"小时","error":"1/4"},
+    "单做甲的原始时长":{"usable":true,"basis":"教学设定中保留了精确读数","form":{"a":1},"unit":"小时","error":0},
+    "个人身份":{"usable":false,"basis":"本题不需要个人信息"}
+  }
+}

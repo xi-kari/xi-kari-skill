@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "fictional": true,
+  "operator": "bounds",
+  "question":"用同一个标准总体，三类业务合并后的平均用时是否不会增加？",
+  "scope":"教学构造。三类业务互斥且完整，各自的平均用时变化分别为 −4、+1、+6 分钟。占比 a,b,c 未知，保留全部满足约束的构成。",
+  "role":"shares",
+  "parameters":{"a":"1","b":"1","c":"1"},
+  "target":{"form":{"a":-4,"b":1,"c":6},"unit":"分钟","rule":"at_most","threshold":0},
+  "constraints":[
+    {"id":"甲类比例范围","form":{"a":1},"low":"1/5","high":"1/2","unit":"1","basis":"演示用占比区间"},
+    {"id":"丙类比例范围","form":{"c":1},"low":"1/10","high":"2/5","unit":"1","basis":"演示用占比区间"}
+  ],
+  "signals":{
+    "甲占比":{"form":{"a":1},"usable":true,"basis":"假设可从匿名汇总表取得精确值","unit":"1","error":0},
+    "丙占比":{"form":{"c":1},"usable":true,"basis":"假设可从匿名汇总表取得精确值","unit":"1","error":0},
+    "两组占比差":{"form":{"a":1,"c":-1},"usable":true,"basis":"假设有直接记录的差额","unit":"1","error":0},
+    "有误差的差额":{"form":{"a":1,"c":-1},"usable":true,"basis":"绝对误差至多 0.03 的独立汇总读数","unit":"1","error":"3/100"}
+  },
+  "bundles":[["甲占比","丙占比"],["两组占比差"],["有误差的差额"]]
+}
