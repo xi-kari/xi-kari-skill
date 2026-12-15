@@ -69,6 +69,64 @@ class ClaimLedgerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module().add_claim(ledger, record)
 
+    def test_restored_ledger_rejects_broken_revision_links(self):
+        target = module()
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / 'ledger.json'
+            for previous in ('missing', 'claim-1', 'claim-2', 'claim-3', '', None, 1, [], {}):
+                with self.subTest(supersedes=previous):
+                    data = {'schema_version': 1, 'claims': [
+                        {**MINIMAL, 'supersedes': previous},
+                        {**MINIMAL, 'id': 'claim-2', 'supersedes': 'claim-1'},
+                        {**MINIMAL, 'id': 'claim-3', 'supersedes': 'claim-2'},
+                    ]}
+                    self.write(ledger, data)
+                    with self.assertRaisesRegex(target.ClaimError, 'supersedes'):
+                        target.load_ledger(ledger)
+                    report = target.check_ledger(data, set())
+                    self.assertFalse(report['ok'])
+                    self.assertIn('supersedes', report['errors'][0])
+
+    def test_broken_revision_blocks_check_and_append_without_overwrite(self):
+        target = module()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ledger = self.write(root / 'ledger.json', {'schema_version': 1, 'claims': [
+                {**MINIMAL, 'supersedes': 'missing'},
+            ]})
+            before = ledger.read_bytes()
+            result = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'claims.py'),
+                                     '--ledger', str(ledger), 'check'], capture_output=True, encoding='utf-8')
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertEqual(result.stdout, '')
+            self.assertIn('supersedes', result.stderr)
+            self.assertEqual(ledger.read_bytes(), before)
+            record = self.write(root / 'claim.json', {**MINIMAL, 'id': 'missing'})
+            with self.assertRaises(target.ClaimError):
+                target.add_claim(ledger, record)
+            self.assertEqual(ledger.read_bytes(), before)
+
+    def test_invalid_supersedes_type_does_not_write(self):
+        target = module()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ledger = root / 'ledger.json'
+            record = self.write(root / 'claim.json', {**MINIMAL, 'supersedes': []})
+            with self.assertRaises(target.ClaimError):
+                target.add_claim(ledger, record)
+            self.assertFalse(ledger.exists())
+
+    def test_reordered_long_chain_and_branch_preserve_history(self):
+        target = module()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            chain = [{**MINIMAL, 'id': f'claim-{i}', 'supersedes': f'claim-{i-1}'}
+                     for i in range(1500, 1, -1)] + [MINIMAL]
+            ledger = self.write(root / 'ledger.json', {'schema_version': 1, 'claims': chain})
+            branch = {**MINIMAL, 'id': 'alternative', 'supersedes': 'claim-2'}
+            saved = target.add_claim(ledger, self.write(root / 'claim.json', branch))
+            self.assertEqual(target.load_ledger(ledger)['claims'], chain + [saved])
+
     def test_invalid_claims_are_refused_on_specific_grounds(self):
         validate = module().validate_claim
         with self.assertRaises(ValueError):

@@ -9,6 +9,7 @@ not judge truth, assign confidence, or certify that analysis is complete.
 from __future__ import annotations
 
 import argparse
+from graphlib import CycleError, TopologicalSorter
 import json
 import os
 from pathlib import Path
@@ -147,18 +148,41 @@ def validate_claim(case) -> None:
             raise ClaimError(f'{where}: 承担关键结论的主张须列出最强竞争主张 counterclaims')
 
 
+def validate_revisions(claims: list[dict]) -> None:
+    """Validate the complete history independently of record order or branching."""
+    identifiers = set()
+    for case in claims:
+        identifier = case.get('id')
+        if not isinstance(identifier, str) or not ID.fullmatch(identifier):
+            raise ClaimError('主张缺少有效的 id')
+        if identifier in identifiers:
+            raise ClaimError(f'主张标识 {identifier} 已存在，请用新标识及 supersedes 保留原记录')
+        identifiers.add(identifier)
+    revisions = TopologicalSorter()
+    for case in claims:
+        if 'supersedes' not in case:
+            continue
+        current, previous = case['id'], case['supersedes']
+        if not isinstance(previous, str) or not ID.fullmatch(previous):
+            raise ClaimError(f'主张 {current} 的 supersedes 须为有效的旧主张标识')
+        if previous not in identifiers:
+            raise ClaimError(f'主张 {current} 的 supersedes 所指旧主张不存在：{previous}')
+        revisions.add(previous, current)
+    try:
+        revisions.prepare()
+    except CycleError as error:
+        raise ClaimError('supersedes 取代关系成环：' + ' → '.join(error.args[1])) from error
+
+
 def load_ledger(path: Path) -> dict:
     if not Path(path).exists():
         return {'schema_version': 1, 'format': FORMAT, 'claims': []}
     ledger = read_json(path)
     if not isinstance(ledger, dict) or type(ledger.get('schema_version')) is not int or ledger['schema_version'] != 1 or not isinstance(ledger.get('claims'), list):
         raise ClaimError('目标不是可识别的主张台账，不会覆盖')
-    seen = set()
     for case in ledger['claims']:
         validate_claim(case)
-        if case['id'] in seen:
-            raise ClaimError('台账包含重复主张标识')
-        seen.add(case['id'])
+    validate_revisions(ledger['claims'])
     return ledger
 
 
@@ -215,12 +239,7 @@ def add_claim(ledger_path: Path, record_path: Path) -> dict:
     if 'forecast_ref' in case:
         case['forecast_ref'] = {**case['forecast_ref'], 'registry': str(Path(case['forecast_ref']['registry']).resolve())}
         resolve_forecast_reference(case)
-    existing = {entry['id'] for entry in ledger['claims']}
-    if case['id'] in existing:
-        raise ClaimError('主张标识已存在；修订时用新标识及 supersedes 保留原记录')
-    if 'supersedes' in case:
-        if case['supersedes'] not in existing:
-            raise ClaimError('supersedes 所指旧主张不存在')
+    validate_revisions([*ledger['claims'], case])
     case = dict(case)
     case['record_file'] = str(Path(record_path).resolve())
     ledger['claims'].append(case)
@@ -261,6 +280,10 @@ def check_ledger(ledger: dict, section_keys) -> dict:
     """Report resolvable references and declared-structure gaps. Never scores support."""
     sections = set(section_keys)
     errors, warnings = [], []
+    try:
+        validate_revisions(ledger.get('claims', []))
+    except ClaimError as error:
+        errors.append(str(error))
     forecast_references = []
     catalogs: dict = {}
     for case in ledger.get('claims', []):
