@@ -50,4 +50,6 @@
 
 ## 工具与相关指南
 
+若必须凭同一读数采取同一步行动，先限定行动前实际能取得的读数、时限与资源。可用[有限计算](../../references/finite-tools.md)中的 `common_action_partitions` 比较保证至少一个共同选项、保证至少 k 个和保留各状态全部选项分别需要哪些区别。事后才知道的分组不直接用作决策规则。
+
 按需用 `comparison.py`、`condition_lab.py`、`study_design.py`，见[判断与决策](../../references/decision.md)、[选择与执行](../../references/choice-execution.md)、[方案比较](../../references/comparison-table.md)、[现实使用](../../references/real-world-use.md)。

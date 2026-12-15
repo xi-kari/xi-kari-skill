@@ -297,6 +297,94 @@ class CommonActionTests(unittest.TestCase):
                     self.assertTrue(set(universe).intersection(*remaining))
 
 
+class CommonActionPartitionTests(unittest.TestCase):
+    def test_three_states_against_all_five_partitions(self):
+        # Direct definition: every legal partition must refine the coarsest one.
+        states, actions = ["x", "y", "z"], ["a", "b", "c"]
+        menus = [set(m) for n in range(4) for m in combinations(actions, n)]
+        partitions = [("xyz",), ("xy", "z"), ("xz", "y"), ("x", "yz"), ("x", "y", "z")]
+        for k, family in product((1, 2), product(menus, repeat=3)):
+            sets = dict(zip(states, family))
+            legal = [p for p in partitions if all(
+                len(set.intersection(*(sets[s] for s in b))) >= k for b in p)]
+            coarsest = [p for p in legal if all(
+                any(set(b) <= set(c) for c in p) for q in legal for b in q)]
+            result = ft.common_action_partitions({s: sorted(m) for s, m in sets.items()}, actions, k)
+            self.assertEqual(result["feasible"], bool(legal))
+            self.assertEqual(result["minimum_labels"], min(map(len, legal), default=None))
+            self.assertEqual(result["conflicting_component"] is not None, bool(legal and not coarsest))
+            self.assertEqual(result["coarsest_partition"] is not None, bool(coarsest))
+            if coarsest:
+                self.assertCountEqual(map(set, result["coarsest_partition"]), map(set, coarsest[0]))
+            if legal:
+                blocks = result["witness_partition"]
+                self.assertEqual(len(blocks), result["minimum_labels"])
+                self.assertCountEqual([s for b in blocks for s in b], states)
+                for block in blocks:
+                    self.assertGreaterEqual(len(set.intersection(*(sets[s] for s in block))), k)
+
+    def test_unique_minimum_does_not_imply_coarsest_or_preserve_choices(self):
+        menus = {"1": ["a"], "2": ["a", "b"], "3": ["b", "c"], "4": ["c"]}
+        labels = {"1": "left", "2": "middle", "3": "middle", "4": "right"}
+        result = ft.common_action_partitions(menus, ["a", "b", "c"], observation=labels)
+        self.assertIsNone(result["coarsest_partition"])
+        self.assertEqual(result["conflicting_component"]["spanning_edges"], [["1", "2"], ["2", "3"], ["3", "4"]])
+        self.assertEqual(result["conflicting_component"]["common_actions"], [])
+        self.assertEqual(result["witness_partition"], [["1", "2"], ["3", "4"]])
+        self.assertEqual(result["label_bounds"], {"lower": 2, "upper": 2})
+        self.assertTrue(result["observation_sufficient"])
+        middle = result["observation_groups"][1]
+        self.assertEqual(middle["common_actions"], ["b"])
+        self.assertEqual(middle["lost_actions"], {"2": ["a"], "3": ["c"]})
+        self.assertEqual(len(result["full_menu_partition"]), 4)
+
+    def test_inadequate_state_and_full_menu_equivalence(self):
+        menus = {"x": ["b", "a"], "y": ["a", "b"], "z": ["b"]}
+        result = ft.common_action_partitions(menus, ["a", "b"], 2, dict.fromkeys(menus, "all"))
+        self.assertEqual(result["insufficient_states"], ["z"])
+        self.assertFalse(result["observation_sufficient"])
+        self.assertEqual(result["full_menu_partition"], [["x", "y"], ["z"]])
+        for field in ("label_bounds", "witness_partition", "conflicting_component", "coarsest_partition"):
+            self.assertIsNone(result[field])
+
+    def test_large_component_reports_only_bounds_and_a_feasible_witness(self):
+        actions = [str(i) for i in range(14)] + ["isolated"]
+        menus = {str(i): actions[i:i + 2] for i in range(13)}
+        menus["other"] = ["isolated"]
+        result = ft.common_action_partitions(menus, actions)
+        self.assertIsNone(result["minimum_labels"])
+        self.assertEqual(result["label_bounds"], {"lower": 3, "upper": 8})
+        self.assertIsNone(result["observation_sufficient"])
+        self.assertEqual(len(result["witness_partition"]), 8)
+        self.assertCountEqual([s for b in result["witness_partition"] for s in b], menus)
+        for block in result["witness_partition"]:
+            self.assertTrue(set.intersection(*(set(menus[s]) for s in block)))
+
+    def test_better_observation_can_close_the_large_component_gap(self):
+        # First-fit merges x,y via b, then needs separate groups for a and c.
+        menus = {"x": ["a", "b"], "y": ["b", "c"], "z": ["a"]}
+        extras = [str(i) for i in range(10)]
+        actions = ["a", "b", "c"] + extras
+        menus.update({s: ["c", s] for s in extras[:-1]})
+        self.assertEqual(ft.common_action_partitions(menus, actions)["minimum_labels"], 2)
+        menus["last"] = ["c", extras[-1]]
+        self.assertEqual(ft.common_action_partitions(menus, actions)["label_bounds"], {"lower": 2, "upper": 3})
+        observation = {s: "left" if "a" in m else "right" for s, m in menus.items()}
+        result = ft.common_action_partitions(menus, actions, observation=observation)
+        self.assertEqual(result["minimum_labels"], 2)
+        self.assertIsNone(result["coarsest_partition"])
+
+    def test_validate_only_checks_inputs(self):
+        data = {"admissible": {"x": ["a"], "y": ["a", "b"], "z": ["b"]},
+                "action_universe": ["a", "b"]}
+        with mock.patch.object(ft, "_action_blocks", side_effect=AssertionError):
+            self.assertFalse(ft.validate_model(envelope("common_action_partitions", data))["computed"])
+        for bad in ({"k": True}, {"k": 1.0}, {"k": 0}, {"k": None}, {"observation": {"x": "g"}},
+                    {"admissible": {"s": ["undeclared"]}}, {"admissible": {"s": ["b", "b"]}}):
+            with self.subTest(bad=bad), self.assertRaises(InputError):
+                ft.validate_model(envelope("common_action_partitions", {**data, **bad}))
+
+
 class InputContractTests(unittest.TestCase):
     def test_f6_rejects_incomplete_or_invalid_models(self):
         cases = [

@@ -64,6 +64,41 @@ python "$skillRoot/scripts/study_design.py" --design "$skillRoot/assets/examples
 
 `$skillRoot/assets/examples/study-design-example.json`是一份字段填满的示例，全部为教学占位内容，不含任何现实机构数据。
 
+## 试算哪些观察能区分答案
+
+当命题可以作为一个问题的不同答案时，可把设计与[观察模型](math-reasoning.md)接在一起。先逐项说明哪些情形可以并存、读数从哪里来、哪些测量能同时取得。不能把两种可能并存的机制硬当成互斥答案。若研究的是它们的组合，须把并存等情形纳入答案范围。
+
+下面只做教学试算。假定示例的三种解释互斥且穷尽，并按表中规定的读数出现。把这段 JSON 存为任务目录下的 `观察.json`。
+
+```json
+{
+  "schema_version": 1, "fictional": true, "operator": "observations",
+  "question": "申诉等待上升是复核容量不足造成的，还是入口记录口径改变造成的",
+  "scope": "只考察三种单一原因，并假设两份记录可以联合核对",
+  "target": {"kind": "tag"},
+  "signals": {
+    "复核耗时": {"kind": "tag", "usable": true, "basis": "同口径的复核进出时间"},
+    "集中提交": {"kind": "tag", "usable": true, "basis": "分渠道原始提交时间"}
+  },
+  "rows": [
+    {"id": "busy", "answer": "capacity", "readings": {"复核耗时": "升", "集中提交": "否"}},
+    {"id": "change", "answer": "records", "readings": {"复核耗时": "平", "集中提交": "否"}},
+    {"id": "peak", "answer": "intake", "readings": {"复核耗时": "平", "集中提交": "是"}}
+  ],
+  "bundles": [["复核耗时", "集中提交"]]
+}
+```
+
+```sh
+python "$skillRoot/scripts/study_design.py" --design "$skillRoot/assets/examples/study-design-example.json" distinguish --model "$taskRoot/观察.json"
+```
+
+单看耗时，后两种情形重合。单看提交，前两种重合。联合观察才能保证在这三行中区分答案。删去 `bundles` 再试，拿不到联合读数时这一保证消失。若只问耗时是否上升，后两行可以同答，观察要求随之改变。改题要同步修改两份输入，并保留原题的未决部分。
+
+两份 `question` 要相同，设计至少有两个编号不同的命题。模型用 `observations` 和类别目标 `tag`，各行非空的 `answer` 合起来须恰好覆盖全部命题 `id`，同一答案可有多行。已被 `seen` 排除的行也要核对编号。程序不会从观察名称推导读数或自动核实语义。
+
+命令只打印 JSON。看 `result.status` 区分仍有不同答案（`unresolved`）、已能定答（`identified`）、答案资料不全（`incomplete`）与读数和列举情形不相容（`inconsistent`）。未决时用 `current.pair` 追查混淆的两行，`minimal_sets` 给出允许范围内按包含关系最小的补充观察组。未决且列表为空时，保留争议并复查测量与情形范围。即使定答，也只对给定模型成立。
+
 ## 结果怎样接回分析
 
 实际取得材料后，新结果按[现实使用与反馈](real-world-use.md)接入受影响的解释、方案与图表；需要长期留用的案例按[案例积累](case-library.md)保存。区分观察显示多个机制并存时，更新各机制的支持范围，而不是强选一个故事；只证实记录口径变化时，先修正比较口径，不能据此认定实际问题没有变化。
