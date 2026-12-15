@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/xi-kari/xi-kari-skill/releases/latest"><b>下&#8288;载&#8288;安&#8288;装&#8288;包</b></a>&nbsp;·
+  <a href="https://xi-kari.github.io/xi-kari-skill/downloads/xi-kari-skill-7.3.0-windows.zip"><b>下&#8288;载&#8288;安&#8288;装&#8288;包</b></a>&nbsp;·
   <a href="https://xi-kari.github.io/xi-kari-skill/">项&#8288;目&#8288;主&#8288;页</a>&nbsp;·
   <a href="https://xi-kari.github.io/xi-kari-skill/handbook/">原&#8288;文&#8288;精&#8288;读&#8288;站</a>&nbsp;·
   <a href="docs/INSTALL.md">安&#8288;装&#8288;指&#8288;南</a>&nbsp;·
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="skill-package.json"><img alt="技能版本 7.2.0" src="https://img.shields.io/badge/skill-7.2.0-1F4FC4?style=flat-square"></a>
+  <a href="skill-package.json"><img alt="技能版本 7.3.0" src="https://img.shields.io/badge/skill-7.3.0-1F4FC4?style=flat-square"></a>
   <a href="https://github.com/xi-kari/xi-kari-skill/actions/workflows/windows.yml"><img alt="Windows 测试状态" src="https://img.shields.io/github/actions/workflow/status/xi-kari/xi-kari-skill/windows.yml?branch=main&amp;style=flat-square&amp;label=Windows%20CI"></a>
   <img alt="可选工具需要 Python 3.10 或更新版本" src="https://img.shields.io/badge/python-3.10%2B%20%28%E5%8F%AF%E9%80%89%29-33415E?style=flat-square">
   <a href="LICENSE"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-33415E?style=flat-square"></a>
@@ -86,10 +86,10 @@
 
 宿主需要能读取包内的完整 Markdown、保持或恢复长任务上下文，并输出足够完整的答案；联网检索、Python 和多智能体协作都使用宿主已有的能力。
 
-1. **下载。** 打开[最新正式 Release](https://github.com/xi-kari/xi-kari-skill/releases/latest)，通过页面提供的下载链接取得 Windows 安装包（`xi-kari-skill-<版本号>-windows.zip`）。同一页面还提供逐文件清单 `install-manifest.json` 和 `SHA256SUMS` 的下载链接；运行下面的命令，将下载文件的哈希与该版本的 `SHA256SUMS` 对照：
+1. **下载。** 获取 [Windows 安装包 7.3.0](https://xi-kari.github.io/xi-kari-skill/downloads/xi-kari-skill-7.3.0-windows.zip)、[逐文件清单](https://xi-kari.github.io/xi-kari-skill/downloads/xi-kari-skill-7.3.0-install-manifest.json)和 [SHA256SUMS](https://xi-kari.github.io/xi-kari-skill/downloads/xi-kari-skill-7.3.0-SHA256SUMS)。运行下面的命令，将安装包的哈希与校验文件中的值对照。其他版本见 [Releases](https://github.com/xi-kari/xi-kari-skill/releases)。
 
    ```powershell
-   Get-FileHash -Path .\xi-kari-skill-*-windows.zip -Algorithm SHA256
+   Get-FileHash -Path .\xi-kari-skill-7.3.0-windows.zip -Algorithm SHA256
    ```
 
    请使用 Release 安装包。仓库页面的 “Code → Download ZIP” 包含测试、网站和开发文件，不是给技能目录用的。
@@ -206,10 +206,10 @@ $xi-kari-skill 研究一下附件里两期培训的登记和调整说明：结�
 
 <sub>截图由随包工具实际生成：阅读页以原文第一部分为示例内容；条件模型页与方案比较表来自随包的“明确虚构”教学示例，其中的数值不是现实事实。</sub>
 
-**版本范围**：当前安装包为 `v7.2.0`；截图用于展示工具界面，各版本的功能以相应的 [Release 说明](https://github.com/xi-kari/xi-kari-skill/releases)为准。
+当前安装包为 `v7.3.0`。截图展示工具界面，各版本的功能以相应的 [Release 说明](https://github.com/xi-kari/xi-kari-skill/releases)为准。
 
 - **完整成果稿 `xi-kari-answer.md`。** 初次完整交付或要求合稿时形成：中心判断在前，随后是材料评价、结构关系、机制比较、案例与反例、路径、反方回应、裁决与方案。
-- **离线阅读页。** 由完整稿生成的单个 HTML 文件，不联网：标题下方有一张按正文自身统计画出的航迹图，每个章节是一个定位点，间距与篇幅成比例，读到哪里航迹就画到哪里，点一下定位点就翻到那一节，往下读时同一条航迹收在顶栏下方继续跟随；章节目录随阅读位置标出当前章节，有全文搜索、字号调节和打印版式；夜间模式默认跟随系统，也可以手动切换；脚注可以悬停预览，也可以回跳。选中一段正文，旁边会出现“追问选段”，把选段连同位置整理成一条追问，由你复制回对话。有公式时内嵌随包的 KaTeX 排版。
+- **离线阅读页。** 长篇研究未指定格式且宿主支持文件交付时，默认从完整稿生成单个 HTML 文件，阅读时无需联网。标题下方有一张按正文自身统计画出的航迹图，每个章节是一个定位点，间距与篇幅成比例，读到哪里航迹就画到哪里，点一下定位点就翻到那一节，往下读时同一条航迹收在顶栏下方继续跟随；章节目录随阅读位置标出当前章节，有全文搜索、字号调节和打印版式；夜间模式默认跟随系统，也可以手动切换；脚注可以悬停预览，也可以回跳。选中一段正文，旁边会出现“追问选段”，把选段连同位置整理成一条追问，由你复制回对话。有公式时内嵌随包的 KaTeX 排版。
 - **Word 文档。** 保留正文、表格、脚注和本地图片；网页链接可以点击，指向本文标题的链接跳到对应章节；远程图片不会下载，而是保留为可见文字；无法表示的写法保留原文并逐项列出。
 - **研究完整稿。** 研究入口交付的 `xi-kari-answer.md` 由作者手写：主体沿材料、方法、论证、竞争解释与改判条件展开，末章“解释边界与问题”逐项写影响与不影响哪些结论、已做工作、未解决的原因与下一步；重大限制同时出现在开头判断与相关结论旁。
 - **领域卡。** 记下本地定义、口径、专业方法和“不能推出什么”的 Markdown 卡片，带来源与修订记录，存在你选定的目录里；经你同意才新建或修改。
@@ -223,15 +223,15 @@ $xi-kari-skill 研究一下附件里两期培训的登记和调整说明：结�
 | --- | --- | --- |
 | `read_source.py` | 按块顺序读取全文、按节号复读、关键词定位；`--front` 单独读书前，`--lang en`、`--parallel` 读取英文译本或中英对照 | 报告块数或核对原文身份，都不等于读过 |
 | `evidence.py` | 登记材料版本，保存选定片段及其支持范围 | 不联网下载，不判断材料是否可信 |
-| `claims.py` | 主张台账：依据、理由、改判条件与未决分歧 | 不打分，不判定真伪 |
+| `claims.py` | 记录依据、理由、改判条件与分歧，核对主张修订关系，提示仅引理论的事实判断 | 不打分，不判定真伪 |
 | `candidates.py` | 候选账本：每条候选的起点、走法、身份、竞争项与检验状态 | 不判断候选真假与新旧，不让候选跳过检验 |
 | `comparison.py` | 方案比较表，输出 JSON、Markdown 与 HTML；事实、假设、未知分别标注；`--lang en` 输出英文标签 | 未知不参与排序，不给整体最优 |
-| `study_design.py` | 把未决问题变成能区分各解释的观察与采集说明 | 缺失保持缺失，不填默认值 |
+| `study_design.py` | 拟定采集计划，在给定模型中试算哪些观察合起来能区分竞争解释 | 缺失保持缺失，不填默认值 |
 | `condition_lab.py` | 运行明确的公式与约束，导出可切换全部已计算组合的离散情景页 | 不插值，不把模型结果说成现实可行 |
 | `domain_cards.py` | 领域卡：列出领域库里各卡的适用范围与更新日期，核对卡头、所据原文版本和小节引用 | 只读，不写任何文件；不判断卡片里的定义是否正确 |
-| `finite_tools.py` | 有限模型计算：任务区别划分、表示审计、共同动作、联合排程、条件组合与整链见证 | 只在所列模型内成立；搜索预算用尽不报无解 |
+| `finite_tools.py` | 检验哪些状态可以分到一组并保留至少 k 个共同动作，另支持任务区别划分、表示审计、联合排程、条件组合与整链见证 | 只在所列模型内成立；搜索预算用尽不报无解 |
 | [`math_reasoning.py`](references/math-tools.md) | 联合约束下的取值范围、临界条件、交互、构成变化与带误差的区分观察 | 不替未知量赋分，不从算式推断现实因果或授权 |
-| `manuscript.py` | 稿件快照、差异、合并不重叠的修改、追踪依赖 | 不替作者判断语义是否接续 |
+| `manuscript.py` | 保存快照、比较和合并独立改动，按已标注的依赖追查材料失效后哪些结论仍有其他依据可查 | 不替作者判断语义是否接续 |
 | `task_state.py` | 跨轮次记录已决定、未决、需复核与已撤回 | 不把用户认可记成事实 |
 | `casebook.py` | 在你选定的目录里积累案例 | 不写入全局记忆，不推定结构相似 |
 | `render_answer.py` | 生成离线阅读页；`--lang en` 为英文界面 | 不增删、不重排正文 |

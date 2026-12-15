@@ -1,11 +1,11 @@
 # 安装与宿主适配
 
-本版本的安装包为 **`xi-kari-skill-7.2.0-windows.zip`**。使用实际交付的安装包，或通过对应 Release 页面提供的下载链接取得。解压后只得到一个`xi-kari-skill`文件夹，将整个文件夹放入宿主的技能目录，使最终位置为`<技能目录>/xi-kari-skill/SKILL.md`。
+下载 [`xi-kari-skill-7.3.0-windows.zip`](https://xi-kari.github.io/xi-kari-skill/downloads/xi-kari-skill-7.3.0-windows.zip)。解压后将整个 `xi-kari-skill` 文件夹放入宿主的技能目录，使最终位置为 `<技能目录>/xi-kari-skill/SKILL.md`。
 
-同一 Release 页面还提供逐文件清单 `install-manifest.json` 与 `SHA256SUMS` 的下载链接。安装前，在下载目录运行下面的命令，把输出的哈希与该版本`SHA256SUMS`中的对应行对照，一致后再解压：
+本版附有[逐文件清单](https://xi-kari.github.io/xi-kari-skill/downloads/xi-kari-skill-7.3.0-install-manifest.json)与 [SHA256SUMS](https://xi-kari.github.io/xi-kari-skill/downloads/xi-kari-skill-7.3.0-SHA256SUMS)。解压前，在下载目录运行下面的命令，核对安装包的哈希与校验文件中的值是否一致。其他版本见 [Releases](https://github.com/xi-kari/xi-kari-skill/releases)。
 
 ```powershell
-Get-FileHash -Path .\xi-kari-skill-*-windows.zip -Algorithm SHA256
+Get-FileHash -Path .\xi-kari-skill-7.3.0-windows.zip -Algorithm SHA256
 ```
 
 请使用Release安装包。GitHub的“Code → Download ZIP”和仓库克隆包含测试、网页及开发文件，不是供技能目录使用的安装包。
@@ -28,7 +28,7 @@ Get-FileHash -Path .\xi-kari-skill-*-windows.zip -Algorithm SHA256
 
 ## 理论版本与双语阅读
 
-7.2.0 安装包使用《Xikari-条件结构与转化论》v3.0，包含中文权威正文、按 v3.0 修订的英文参考译本及中英术语表。中文与英文共用全部 397 个编号小节、分部编号和段落；文本身份分别见 `source/source-manifest.json` 和 `source/en/source-manifest.json`，更新时两份一起替换。
+7.3.0 安装包使用《Xikari-条件结构与转化论》v3.0，包含中文权威正文、按 v3.0 修订的英文参考译本及中英术语表。中文与英文共用全部 397 个编号小节、分部编号和段落；文本身份分别见 `source/source-manifest.json` 和 `source/en/source-manifest.json`，更新时两份一起替换。
 
 [中文精读站](https://xi-kari.github.io/xi-kari-skill/handbook/)和[英文阅读站](https://xi-kari.github.io/xi-kari-skill/handbook/en/)都可直接在浏览器阅读，无需安装技能。站点与安装包都是 v3.0 正文，逐节讲解已按 v3.0 对齐；中英文均提供全部 421 个网页讲解单元，英文包含完整参考正文以及讲解、例子、问答和来源说明的译文。原图配英文说明，历史研究附件保留中文并明确标注。下载页另保留 v2.1 与 v2 中文正文、作者的 v2 英译原件和标为第一版的旧 Word，它们都不是当前正文。
 
@@ -39,7 +39,7 @@ Get-FileHash -Path .\xi-kari-skill-*-windows.zip -Algorithm SHA256
 
 最低需要宿主能够读取包内完整Markdown、保持或恢复长任务上下文，并输出足够完整的答案。联网检索、Python、文档转换和多智能体协作均使用宿主实际已有能力，不假定所有代理都具备同样工具。宿主支持子智能体时，取材的协作者先读包内的`agents/collector.md`；它读不到技能目录的，由主作者把须知放进委托。当前可移植运行测试覆盖Windows；不把其他操作系统或每一种云端产品描述为已验证支持。
 
-可选Python工具需要Python 3.10或更新版本。核心功能使用标准库；PDF材料读取可选使用`pypdf`或宿主已有文档工具。生成的HTML可离线使用，公式字体与脚本随包提供。
+可选Python工具需要Python 3.10或更新版本。核心功能使用标准库；PDF材料读取可选使用`pypdf`或宿主已有文档工具。长篇研究未指定格式且宿主支持文件交付时，默认用随包的 `render_answer.py` 从完整稿生成离线 HTML。公式字体与脚本随包提供。
 
 技能目录是只读资源；结果、材料目录、模型输出、案例库及快照写到安装目录外的任务位置。脚本从自身位置寻找随包资源，不要求固定盘符或从安装目录启动。首次接入与可复制命令见[宿主接入与干净工作目录](../references/host-setup.md)。
 
