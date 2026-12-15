@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/xi-kari/xi-kari-skill/releases/latest"><b>Download</b></a>&nbsp;·
+  <a href="https://xi-kari.github.io/xi-kari-skill/downloads/xi-kari-skill-7.3.0-windows.zip"><b>Download</b></a>&nbsp;·
   <a href="https://xi-kari.github.io/xi-kari-skill/">Project&nbsp;page&nbsp;(Chinese)</a>&nbsp;·
   <a href="https://xi-kari.github.io/xi-kari-skill/handbook/en/">Reading&nbsp;site</a>&nbsp;·
   <a href="docs/INSTALL.md">Installation&nbsp;guide&nbsp;(Chinese)</a>&nbsp;·
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="skill-package.json"><img alt="Skill version 7.2.0" src="https://img.shields.io/badge/skill-7.2.0-1F4FC4?style=flat-square"></a>
+  <a href="skill-package.json"><img alt="Skill version 7.3.0" src="https://img.shields.io/badge/skill-7.3.0-1F4FC4?style=flat-square"></a>
   <a href="https://github.com/xi-kari/xi-kari-skill/actions/workflows/windows.yml"><img alt="Windows tests" src="https://img.shields.io/github/actions/workflow/status/xi-kari/xi-kari-skill/windows.yml?branch=main&amp;style=flat-square&amp;label=Windows%20CI"></a>
   <img alt="Optional tools need Python 3.10 or later" src="https://img.shields.io/badge/python-3.10%2B%20%28optional%29-33415E?style=flat-square">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-33415E?style=flat-square"></a>
@@ -86,10 +86,10 @@ In an analysis, the modules separate judgments that are easily conflated and con
 
 The host must be able to read the complete Markdown files in the package, keep or restore the context of a long task, and output complete answers. Web search, Python and multi-agent collaboration use whatever the host already provides.
 
-1. **Download.** Open the [latest release](https://github.com/xi-kari/xi-kari-skill/releases/latest) and follow the download link on that page for the Windows package (`xi-kari-skill-<version>-windows.zip`). The same page provides download links for the per-file list `install-manifest.json` and `SHA256SUMS`; compare the hash of your download with that version's `SHA256SUMS`:
+1. **Download.** Get the [Windows package for 7.3.0](https://xi-kari.github.io/xi-kari-skill/downloads/xi-kari-skill-7.3.0-windows.zip), the [file manifest](https://xi-kari.github.io/xi-kari-skill/downloads/xi-kari-skill-7.3.0-install-manifest.json) and [SHA256SUMS](https://xi-kari.github.io/xi-kari-skill/downloads/xi-kari-skill-7.3.0-SHA256SUMS). Run the command below and compare the result with the checksum for your ZIP. See [Releases](https://github.com/xi-kari/xi-kari-skill/releases) for other versions.
 
    ```powershell
-   Get-FileHash -Path .\xi-kari-skill-*-windows.zip -Algorithm SHA256
+   Get-FileHash -Path .\xi-kari-skill-7.3.0-windows.zip -Algorithm SHA256
    ```
 
    Use the release package. “Code → Download ZIP” on the repository page contains tests, the website and development files; it is not meant for a skills directory.
@@ -208,10 +208,10 @@ Long tasks can continue across sessions. When the session or model changes, the 
 
 <sub>The screenshots were produced by the bundled tools, with Chinese interfaces. The reading page uses Part 1 of the book as sample content; the condition-model page and comparison table come from the bundled, explicitly fictional teaching examples, whose numbers are not real-world facts.</sub>
 
-**Version scope:** the current package is `v7.2.0`; the screenshots show the tools' interfaces, and each version's features are described in its [release notes](https://github.com/xi-kari/xi-kari-skill/releases).
+The current package is `v7.3.0`. The screenshots show the tools in use. See the [release notes](https://github.com/xi-kari/xi-kari-skill/releases) for changes in each version.
 
 - **Complete answer `xi-kari-answer.md`.** Produced at the first complete delivery or when you ask for a combined draft: the central judgment first, then evaluation of the material, structural relations, comparison of mechanisms, cases and counterexamples, paths, responses to objections, the verdict and the options.
-- **Offline reading page.** A single HTML file, generated from the complete draft, that makes no network connections. Under the title a track chart, drawn from the text's own counts, sets each section as a fix at its true distance; the track fills in as you read, pressing a fix goes to that section, and once the chart has scrolled away the same track stays in view under the bar. The contents list marks the current section as you read; there is full-text search, adjustable text size and a print layout; night mode follows the system and can be switched by hand; footnotes preview on hover and link back. Select a passage and “Ask about selection” turns it, with its location, into a follow-up question for you to copy back into the conversation. Formulas are typeset with the bundled KaTeX. Use `--lang en` for an English interface.
+- **Offline reading page.** If the host supports file delivery, long research reports default to a single offline HTML file unless you request another format. The page includes the full draft and makes no network connections. Under the title a track chart, drawn from the text's own counts, sets each section as a fix at its true distance; the track fills in as you read, pressing a fix goes to that section, and once the chart has scrolled away the same track stays in view under the bar. The contents list marks the current section as you read; there is full-text search, adjustable text size and a print layout; night mode follows the system and can be switched by hand; footnotes preview on hover and link back. Select a passage and “Ask about selection” turns it, with its location, into a follow-up question for you to copy back into the conversation. Formulas are typeset with the bundled KaTeX. Use `--lang en` for an English interface.
 - **Word document.** Keeps the text, tables, footnotes and local images; web links can be clicked, and links to headings jump to those sections; remote images are not downloaded but kept as visible text; anything that cannot be represented is kept as written and listed. Use `--lang en` for English labels and an English document language.
 - **Complete research draft.** The research entry delivers an `xi-kari-answer.md` written by hand: the report follows material, method, argument, competing explanations and conditions for revision; the closing chapter, *Limits of explanation and issues*, gives for each issue the conclusions it affects and those it does not, the work done, why it is unresolved and the next step. Major limits also appear in the opening judgment and beside the conclusions they affect.
 - **Domain cards.** Markdown cards that record local definitions, measurements, professional methods and what may not be inferred, with sources and a revision record, kept in a directory you choose and created or changed only with your consent.
@@ -225,15 +225,15 @@ All tools are optional Python scripts that use only the standard library and nee
 | --- | --- | --- |
 | `read_source.py` | read the full text chunk by chunk, re-read sections by number, locate terms; `--front` for the front matter alone, `--lang en` for the English edition, `--parallel` (with `--section`, `--part` or `--front`) for the Chinese and then the English text of the same range | count chunks or identity checks as reading |
 | `evidence.py` | register versions of material and keep selected excerpts with their scope of support | download from the web or judge whether material is credible |
-| `claims.py` | claim ledger: grounds, reasons, conditions for revising, open disagreements | score or decide truth |
+| `claims.py` | record evidence, reasoning, revision criteria and open disputes, check revision links and flag factual claims backed only by theory | score or decide truth |
 | `candidates.py` | candidate ledger: each candidate's starting points, move, standing, rivals and state of testing | judge whether a candidate is true or new, or let one skip testing |
 | `comparison.py` | option comparison tables as JSON, Markdown and HTML, marking facts, assumptions and unknowns; `--lang en` for English labels | rank unknowns or name an overall best option |
-| `study_design.py` | turn open questions into observations and collection plans that can tell explanations apart | fill in defaults for missing data |
+| `study_design.py` | plan data collection and check which combinations of observations distinguish competing explanations in the stated model | fill in defaults for missing data |
 | `condition_lab.py` | run explicit formulas and constraints and export a page for switching among all computed combinations | interpolate, or present model results as feasible in reality |
 | `domain_cards.py` | domain cards: list the scope and date of each card in a library, check card headers, the theory version relied on and section references | write any file (it is read-only), or judge whether the definitions on a card are right |
-| `finite_tools.py` | finite models: task partitions, representation audits, common actions, joint schedules, condition combinations and end-to-end witnesses | hold outside the listed model, or report an exhausted search budget as infeasibility |
+| `finite_tools.py` | group states while retaining at least k shared actions per group, compute task partitions, audit representations and check joint schedules, condition combinations and end-to-end witnesses | hold outside the listed model, or report an exhausted search budget as infeasibility |
 | [`math_reasoning.py`](references/math-tools.md) | bounds under joint constraints, thresholds, interactions, changes in composition and observations with measurement error | assign arbitrary scores to unknowns, establish causation or grant permission |
-| `manuscript.py` | draft snapshots, diffs, merging non-overlapping edits, tracking dependencies | decide for the author whether meaning carries over |
+| `manuscript.py` | save snapshots, compare drafts, merge independent edits and trace which claims still have other recorded sources to check when one source is withdrawn | decide for the author whether meaning carries over |
 | `task_state.py` | record across turns what is decided, open, due for review or withdrawn | record your approval as a fact |
 | `casebook.py` | build a case library in a directory you choose | write to global memory or presume structural similarity |
 | `render_answer.py` | generate the offline reading page | add, remove or reorder text |
