@@ -75,7 +75,7 @@
 
 <section class="plate" id="top" aria-labelledby="page-title">
   <dl class="strip">
-    <div><dt>技能</dt><dd>Xikari Skill <span class="num">7.1.0</span></dd></div>
+    <div><dt>技能</dt><dd>Xikari Skill <span class="num">7.2.0</span></dd></div>
     <div class="strip-wide"><dt>理论来源</dt><dd>《Xikari-条件结构与转化论》<span class="strip-by">Xikari 著</span></dd></div>
     <div><dt>正文基线</dt><dd><time class="num" data-baseline-date datetime="2026-11-21">2026.11.21</time></dd></div>
     <div><dt>验证范围</dt><dd>Windows</dd></div>
@@ -313,6 +313,7 @@
       <div><dt>Word 文档</dt><dd>保留正文、表格、脚注和本地图片；网页链接可以点击，指向本文标题的链接跳到对应章节。远程图片不会下载，而是保留为可见文字；无法表示的写法保留原文并逐项列出。</dd></div>
       <div><dt>研究完整稿</dt><dd>研究入口交付的完整稿由作者手写：主体沿材料、方法、论证、竞争解释与改判条件展开，末章“解释边界与问题”逐项写影响与不影响哪些结论、已做工作、未解决的原因与下一步。重大限制同时出现在开头判断与相关结论旁。</dd></div>
       <div><dt>领域卡</dt><dd>记下本地定义、口径、专业方法和“不能推出什么”的 Markdown 卡片，带来源与修订记录，存在你选定的目录里，经你同意才新建或修改。随包三张样例覆盖组织协作、教育学习与技术维护中的有限任务，用来示范写法。</dd></div>
+      <div><dt>条件与权重</dt><dd>“简单件和复杂件都办快了，平均用时怎么还增加了？”可以把每类节省的时间和案件占比变化的影响分开算。占比只知道范围时，先看结论会不会变，再看还需核对哪条记录。</dd></div>
       <div><dt>按需的研究产物</dt><dd>主张台账、候选账本、方案比较表、研究设计与采集说明、条件模型页、有限模型结果、跨轮次任务状态、案例库。它们在工作需要时才生成，不是每次分析的固定流程。</dd></div>
     </dl>
     <details class="tools">
@@ -332,6 +333,7 @@
             <tr><th scope="row"><code>condition_lab.py</code></th><td>运行明确的公式与约束，导出离散情景页</td><td>不插值，不把模型结果说成现实可行</td></tr>
             <tr><th scope="row"><code>domain_cards.py</code></th><td>列出领域库里各卡的适用范围与更新日期，核对卡头、所据原文版本和小节引用</td><td>只读，不写任何文件，不判断卡片里的定义是否正确</td></tr>
             <tr><th scope="row"><code>finite_tools.py</code></th><td>有限模型里的任务划分、共同动作、联合排程、条件组合与整链见证</td><td>只在所列模型内成立，预算用尽不报无解</td></tr>
+            <tr><th scope="row"><code>math_reasoning.py</code></th><td>核算权重范围、交互与构成变化，找出结论改变的条件和能分清答案的读数</td><td>不给未知量打分，不从算式推断现实因果或授权</td></tr>
             <tr><th scope="row"><code>forecast.py</code></th><td>登记前瞻、追加结果，与预登记的简单基线比较并出报告</td><td>不把缺失或不适用的标签填为零，不合成总命中率</td></tr>
             <tr><th scope="row"><code>manuscript.py</code></th><td>稿件快照、差异、合并不重叠的修改、追踪依赖</td><td>不替作者判断语义是否接续</td></tr>
             <tr><th scope="row"><code>task_state.py</code></th><td>跨轮次记录已决定、未决、需复核与已撤回</td><td>不把用户认可记成事实</td></tr>
@@ -463,7 +465,7 @@
 
 <footer class="colophon">
   <div class="wrap">
-    <p class="colophon-id"><svg class="i" aria-hidden="true"><use href="#i-vor"/></svg>Xikari Skill <span class="num">7.1.0</span><span>MIT License · © 2026 xi-kari</span></p>
+    <p class="colophon-id"><svg class="i" aria-hidden="true"><use href="#i-vor"/></svg>Xikari Skill <span class="num">7.2.0</span><span>MIT License · © 2026 xi-kari</span></p>
     <nav aria-label="页脚导航">
       <a href="https://github.com/xi-kari/xi-kari-skill">项目源码</a>
       <a href="https://github.com/xi-kari/xi-kari-skill/discussions">讨论</a>
